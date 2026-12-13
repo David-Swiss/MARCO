@@ -18,12 +18,17 @@ public final class MarcoScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 130;
+        int top = this.height / 2 - 143;
 
         this.addRenderableWidget(Button.builder(coordinatesLabel(), button -> {
             MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
             button.setMessage(coordinatesLabel());
         }).bounds(left + 12, top + 58, 276, 20).build());
+
+        this.addRenderableWidget(Button.builder(toolManagerLabel(), button -> {
+            SmartToolManager.enabled = !SmartToolManager.enabled;
+            button.setMessage(toolManagerLabel());
+        }).bounds(left + 12, top + 240, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Set waypoint at my position"), button -> {
             Minecraft client = Minecraft.getInstance();
@@ -50,6 +55,10 @@ public final class MarcoScreen extends Screen {
                 .bounds(left + 12, top + 214, 276, 20).build());
     }
 
+    private static Component toolManagerLabel() {
+        return Component.literal("Smart Tool Manager: " + (SmartToolManager.enabled ? "ON" : "OFF"));
+    }
+
     private static Component coordinatesLabel() {
         return Component.literal("Coordinates HUD: " + (MarcoState.coordinatesHudEnabled ? "ON" : "OFF"));
     }
@@ -58,8 +67,8 @@ public final class MarcoScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 130;
-        graphics.fill(left, top, left + 300, top + 244, PANEL);
+        int top = this.height / 2 - 143;
+        graphics.fill(left, top, left + 300, top + 270, PANEL);
         graphics.fill(left, top, left + 300, top + 3, GREEN);
     }
 
