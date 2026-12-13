@@ -1,8 +1,13 @@
 name: Build MARCO
+
 on:
   push:
     branches: [ main ]
+    tags: [ "v*" ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -16,11 +21,27 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '9.8.0'
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
       - name: Build mod
         run: gradle build --no-daemon
       - name: Upload mod jar
         uses: actions/upload-artifact@v4
         with:
-          name: MARCO-1.1-Fabric-26.3
+          name: MARCO-${{ steps.version.outputs.version }}-Fabric-26.3
           path: build/libs/*.jar
           if-no-files-found: error
+      - name: Publish GitHub release
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: MARCO ${{ steps.version.outputs.version }}
+          generate_release_notes: true
+          make_latest: true
+          files: build/libs/*.jar
