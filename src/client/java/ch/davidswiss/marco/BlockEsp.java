@@ -73,6 +73,10 @@ public final class BlockEsp {
         return visibleMarkers;
     }
 
+    public static void clear() {
+        visibleMarkers = List.of();
+    }
+
     private static boolean isInteresting(String id) {
         return id.endsWith("_ore") || id.equals("chest") || id.equals("trapped_chest")
                 || id.equals("ender_chest") || id.equals("barrel") || id.equals("spawner")
