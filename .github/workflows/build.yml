@@ -65,4 +65,4 @@ jobs:
           name: BagelClient ${{ steps.version.outputs.version }}
           generate_release_notes: true
           make_latest: true
-          files: build/libs/*.jar
+          files: build/libs/BagelClient-${{ steps.version.outputs.version }}.jar
