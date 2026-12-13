@@ -8,7 +8,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -141,7 +141,7 @@ public final class SchematicBuilder {
     }
 
     private static BlockState resolve(SchematicFile.Placement placement) {
-        ResourceLocation id = ResourceLocation.tryParse(placement.blockId());
+        Identifier id = Identifier.tryParse(placement.blockId());
         if (id == null) return null;
         Block block = BuiltInRegistries.BLOCK.getValue(id);
         if (block == net.minecraft.world.level.block.Blocks.AIR) return null;
