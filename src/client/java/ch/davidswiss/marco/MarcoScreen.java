@@ -42,7 +42,7 @@ public final class MarcoScreen extends Screen {
         }, MarcoState.clientEnabled);
         addToggle(col2, top + 51, Component.literal("AUTO UPDATE   " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF")), () -> {
             MarcoState.autoUpdateEnabled = !MarcoState.autoUpdateEnabled;
-            if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
+            MarcoUpdater.checkForUpdates();
             MarcoConfig.save();
         }, MarcoState.autoUpdateEnabled);
 
@@ -172,8 +172,8 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "MODULES", contentLeft, top + 80, ACCENT, true);
         graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
         graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
-        graphics.text(this.font, "UPDATER  " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF"), contentLeft, top + 258, ACCENT, true);
-        graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 271, MUTED, false);
+        graphics.text(this.font, "UPDATER  " + (MarcoState.autoUpdateEnabled ? "AUTO" : "MANUAL"), contentLeft + 184, top + 274, ACCENT, true);
+        graphics.text(this.font, MarcoUpdater.status(), contentLeft + 184, top + 286, MUTED, false);
         if (SellPlanner.previewEnabled) {
             graphics.text(this.font, SellPlanner.status(), contentLeft, top + 274, MUTED, false);
         }
