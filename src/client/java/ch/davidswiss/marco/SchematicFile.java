@@ -11,98 +11,104 @@ import java.util.List;
 import java.util.Map;
 import java.util.zip.GZIPInputStream;
 
-/**
- * Read-only parser for the standard Litematica .litematic NBT layout.
- * It extracts palette/material counts; it never edits the world.
- */
+/** Reader for gzip-compressed Litematica NBT schematics. */
 public final class SchematicFile {
     public record Material(String blockId, long count) {}
     public record Summary(String name, int regions, long blocks, List<Material> materials) {}
+    public record Placement(int x, int y, int z, String blockId, Map<String, String> properties) {}
+    public record Blueprint(Summary summary, List<Placement> placements) {}
 
     private SchematicFile() {}
 
     public static Summary readLitematic(Path path) throws IOException {
+        return readBlueprint(path).summary();
+    }
+
+    public static Blueprint readBlueprint(Path path) throws IOException {
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(
                 new GZIPInputStream(Files.newInputStream(path))))) {
-            int rootType = in.readUnsignedByte();
-            if (rootType != 10) throw new IOException("Datei ist kein gültiges komprimiertes NBT-Compound.");
-            readString(in); // root name
-            Object rootValue = readPayload(in, 10);
-            if (!(rootValue instanceof Map<?, ?> root)) throw new IOException("NBT-Wurzel fehlt.");
-
+            if (in.readUnsignedByte() != 10) throw new IOException("Kein gzip-NBT-Compound.");
+            readString(in);
+            Object value = readPayload(in, 10);
+            if (!(value instanceof Map<?, ?> root)) throw new IOException("NBT-Wurzel fehlt.");
             Object regionsValue = root.get("Regions");
-            if (!(regionsValue instanceof Map<?, ?> regions) || regions.isEmpty()) {
-                throw new IOException("Die Datei enthält keine Litematica-Regionen.");
-            }
+            if (!(regionsValue instanceof Map<?, ?> regions) || regions.isEmpty())
+                throw new IOException("Keine Litematica-Regionen gefunden.");
 
             Map<String, Long> counts = new LinkedHashMap<>();
-            long totalBlocks = 0;
+            List<Placement> placements = new ArrayList<>();
             int regionCount = 0;
             for (Object regionObject : regions.values()) {
                 if (!(regionObject instanceof Map<?, ?> region)) continue;
-                Object paletteObject = region.get("BlockStatePalette");
-                Object statesObject = region.get("BlockStates");
-                if (!(paletteObject instanceof List<?> palette) || !(statesObject instanceof long[] states)
-                        || palette.isEmpty()) continue;
+                if (!(region.get("BlockStatePalette") instanceof List<?> palette)
+                        || !(region.get("BlockStates") instanceof long[] states) || palette.isEmpty()) continue;
 
-                List<String> blockIds = new ArrayList<>();
+                List<String> ids = new ArrayList<>();
+                List<Map<String, String>> properties = new ArrayList<>();
                 for (Object entry : palette) {
                     if (entry instanceof Map<?, ?> block && block.get("Name") instanceof String name) {
-                        blockIds.add(name);
+                        ids.add(name);
+                        Map<String, String> props = new LinkedHashMap<>();
+                        if (block.get("Properties") instanceof Map<?, ?> rawProps) {
+                            for (var prop : rawProps.entrySet())
+                                if (prop.getKey() instanceof String k && prop.getValue() instanceof String v)
+                                    props.put(k, v);
+                        }
+                        properties.add(Map.copyOf(props));
                     } else {
-                        blockIds.add("minecraft:unknown");
+                        ids.add("minecraft:unknown");
+                        properties.add(Map.of());
                     }
-                }
-                int bits = Math.max(2, 32 - Integer.numberOfLeadingZeros(blockIds.size() - 1));
-                long mask = (1L << bits) - 1L;
-                Object sizeObject = region.get("Size");
-                long volume = volume(sizeObject);
-                if (volume <= 0) continue;
-                long available = (long) states.length * 64L;
-                if (volume > available / bits + 2) {
-                    throw new IOException("BlockState-Daten sind unvollständig oder beschädigt.");
                 }
 
+                long sxRaw = number(((Map<?, ?>) region.get("Size")).get("x"));
+                long syRaw = number(((Map<?, ?>) region.get("Size")).get("y"));
+                long szRaw = number(((Map<?, ?>) region.get("Size")).get("z"));
+                long sx = Math.abs(sxRaw), sy = Math.abs(syRaw), sz = Math.abs(szRaw);
+                if (sx == 0 || sy == 0 || sz == 0 || sx > 4096 || sy > 4096 || sz > 4096)
+                    throw new IOException("Ungültige oder zu große Region.");
+                long volume = Math.multiplyExact(Math.multiplyExact(sx, sy), sz);
+                if (volume > 8_000_000L) throw new IOException("Region ist zu groß (Limit: 8 Mio. Blöcke).");
+                int bits = Math.max(2, 32 - Integer.numberOfLeadingZeros(ids.size() - 1));
+                long mask = (1L << bits) - 1L;
+                if (volume > ((long) states.length * 64L) / bits + 2L)
+                    throw new IOException("BlockState-Daten sind unvollständig.");
+
+                Map<?, ?> pos = region.get("Position") instanceof Map<?, ?> p ? p : Map.of();
+                long ox = number(pos.get("x")), oy = number(pos.get("y")), oz = number(pos.get("z"));
                 for (long index = 0; index < volume; index++) {
-                    long bitIndex = index * bits;
-                    int word = (int) (bitIndex >>> 6);
-                    int offset = (int) (bitIndex & 63);
-                    long value = states[word] >>> offset;
-                    if (offset + bits > 64 && word + 1 < states.length) {
-                        value |= states[word + 1] << (64 - offset);
-                    }
-                    int paletteIndex = (int) (value & mask);
-                    if (paletteIndex < blockIds.size()) {
-                        String id = blockIds.get(paletteIndex);
-                        if (!"minecraft:air".equals(id) && !"minecraft:cave_air".equals(id)
-                                && !"minecraft:void_air".equals(id)) {
-                            counts.merge(id, 1L, Long::sum);
-                            totalBlocks++;
-                        }
-                    }
+                    long bit = index * bits;
+                    int word = (int) (bit >>> 6), offset = (int) (bit & 63);
+                    long packed = states[word] >>> offset;
+                    if (offset + bits > 64 && word + 1 < states.length)
+                        packed |= states[word + 1] << (64 - offset);
+                    int paletteIndex = (int) (packed & mask);
+                    if (paletteIndex >= ids.size()) continue;
+                    String id = ids.get(paletteIndex);
+                    if (id.equals("minecraft:air") || id.equals("minecraft:cave_air") || id.equals("minecraft:void_air"))
+                        continue;
+                    long lx = index % sx;
+                    long lz = (index / sx) % sz;
+                    long ly = index / (sx * sz);
+                    int x = Math.toIntExact(ox + (sxRaw < 0 ? -lx : lx));
+                    int y = Math.toIntExact(oy + (syRaw < 0 ? -ly : ly));
+                    int z = Math.toIntExact(oz + (szRaw < 0 ? -lz : lz));
+                    placements.add(new Placement(x, y, z, id, properties.get(paletteIndex)));
+                    counts.merge(id, 1L, Long::sum);
                 }
                 regionCount++;
             }
-            if (regionCount == 0) throw new IOException("Keine lesbaren Regionen oder Blockdaten gefunden.");
-
+            if (regionCount == 0) throw new IOException("Keine lesbaren Regionen.");
             List<Material> materials = counts.entrySet().stream()
                     .map(e -> new Material(e.getKey(), e.getValue()))
-                    .sorted((a, b) -> Long.compare(b.count(), a.count()))
-                    .toList();
+                    .sorted((a, b) -> Long.compare(b.count(), a.count())).toList();
             String name = root.get("Metadata") instanceof Map<?, ?> metadata
-                    && metadata.get("Name") instanceof String value ? value : path.getFileName().toString();
-            return new Summary(name, regionCount, totalBlocks, materials);
+                    && metadata.get("Name") instanceof String n ? n : path.getFileName().toString();
+            Summary summary = new Summary(name, regionCount, placements.size(), materials);
+            return new Blueprint(summary, List.copyOf(placements));
+        } catch (ArithmeticException ex) {
+            throw new IOException("Schematic-Koordinaten oder -Größe sind ungültig.", ex);
         }
-    }
-
-    private static long volume(Object sizeObject) {
-        if (!(sizeObject instanceof Map<?, ?> size)) return 0;
-        long x = Math.abs(number(size.get("x")));
-        long y = Math.abs(number(size.get("y")));
-        long z = Math.abs(number(size.get("z")));
-        if (x == 0 || y == 0 || z == 0 || x > 1_000_000 || y > 1_000_000 || z > 1_000_000) return 0;
-        try { return Math.multiplyExact(Math.multiplyExact(x, y), z); }
-        catch (ArithmeticException ignored) { return 0; }
     }
 
     private static long number(Object value) {
@@ -120,8 +126,7 @@ public final class SchematicFile {
             case 7 -> { int n = checkedLength(in.readInt()); byte[] a = new byte[n]; in.readFully(a); yield a; }
             case 8 -> readString(in);
             case 9 -> {
-                int childType = in.readUnsignedByte();
-                int n = checkedLength(in.readInt());
+                int childType = in.readUnsignedByte(), n = checkedLength(in.readInt());
                 List<Object> list = new ArrayList<>(n);
                 for (int i = 0; i < n; i++) list.add(readPayload(in, childType));
                 yield list;
@@ -131,8 +136,7 @@ public final class SchematicFile {
                 while (true) {
                     int childType = in.readUnsignedByte();
                     if (childType == 0) break;
-                    String name = readString(in);
-                    map.put(name, readPayload(in, childType));
+                    map.put(readString(in), readPayload(in, childType));
                 }
                 yield map;
             }
@@ -157,7 +161,6 @@ public final class SchematicFile {
 
     private static String readString(DataInputStream in) throws IOException {
         int length = in.readUnsignedShort();
-        if (length > 32767) throw new IOException("NBT-String ist zu lang.");
         byte[] bytes = new byte[length];
         in.readFully(bytes);
         return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
