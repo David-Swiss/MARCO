@@ -15,6 +15,7 @@ public final class MarcoClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        MarcoConfig.load();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("marco", "main")
         );
@@ -29,6 +30,7 @@ public final class MarcoClient implements ClientModInitializer {
             SmartToolManager.tick(client);
             EntityEsp.tick(client);
             PathfindingAssist.tick(client);
+            SellPlanner.refresh(client);
             while (openMenu.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.gui.setScreen(new MarcoScreen());
@@ -60,12 +62,14 @@ public final class MarcoClient implements ClientModInitializer {
             double dx = player.getX() - (waypoint.getX() + 0.5);
             double dy = player.getY() - (waypoint.getY() + 0.5);
             double dz = player.getZ() - (waypoint.getZ() + 0.5);
-            double distance = dx * dx + dy * dy + dz * dz;
-            double blocks = Math.sqrt(distance);
+            double blocks = Math.sqrt(dx * dx + dy * dy + dz * dz);
             String marker = String.format(java.util.Locale.ROOT, "WAYPOINT  %d %d %d  |  %.1f m",
                     waypoint.getX(), waypoint.getY(), waypoint.getZ(), blocks);
             graphics.text(client.font, marker, 8, 22, 0xFFFFFFFF, true);
             graphics.text(client.font, PathfindingAssist.status(), 8, 36, 0xFF62FF75, true);
+        }
+        if (SellPlanner.previewEnabled) {
+            graphics.text(client.font, SellPlanner.status(), 8, 50, 0xFFFFFFFF, true);
         }
     }
 }
