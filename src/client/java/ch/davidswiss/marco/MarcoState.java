@@ -23,7 +23,7 @@ public final class MarcoState {
                     return;
                 }
                 schematicSummary = SchematicFile.readLitematic(file.get());
-                schematicStatus = "Loaded: " + file.getFileName();
+                schematicStatus = "Loaded: " + file.get().getFileName();
             }
         } catch (Exception exception) {
             schematicSummary = null;
