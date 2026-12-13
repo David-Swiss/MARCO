@@ -17,20 +17,30 @@ public final class MarcoScreen extends Screen {
     private static final int TEXT = 0xFFF0F2F6;
     private static final int LINE = 0xFF303744;
 
+    private enum Page { NAVIGATION, VISUALS, UTILITIES }
+
+    private final Page page;
+    private int scrollOffset;
     private int left;
     private int top;
     private int contentLeft;
 
-    public MarcoScreen() { super(Component.literal("MARCO")); }
+    public MarcoScreen() { this(Page.NAVIGATION, 0); }
+
+    private MarcoScreen(Page page, int scrollOffset) {
+        super(Component.literal("MARCO"));
+        this.page = page;
+        this.scrollOffset = scrollOffset;
+    }
 
     @Override
     protected void init() {
         left = this.width / 2 - 260;
         top = this.height / 2 - 190;
         contentLeft = left + 132;
-        int col2 = contentLeft + 184;
+        int col2 = contentLeft + 178;
 
-        addToggle(contentLeft, top + 51, Component.literal("MARCO CLIENT   " + (MarcoState.clientEnabled ? "ON" : "OFF")), () -> {
+        addToggle(contentLeft, top + 51, toggle("MARCO CLIENT", MarcoState.clientEnabled), () -> {
             MarcoState.clientEnabled = !MarcoState.clientEnabled;
             if (!MarcoState.clientEnabled) {
                 if (SchematicBuilder.isRunning()) SchematicBuilder.stop();
@@ -39,94 +49,143 @@ public final class MarcoScreen extends Screen {
                 EntityEsp.clearHighlights();
             }
             MarcoConfig.save();
-        }, MarcoState.clientEnabled);
-        addToggle(col2, top + 51, Component.literal("AUTO UPDATE   " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF")), () -> {
+        });
+        addToggle(col2, top + 51, toggle("AUTO UPDATE", MarcoState.autoUpdateEnabled), () -> {
             MarcoState.autoUpdateEnabled = !MarcoState.autoUpdateEnabled;
-            MarcoUpdater.checkForUpdates();
+            if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
             MarcoConfig.save();
-        }, MarcoState.autoUpdateEnabled);
+        });
 
-        addToggle(contentLeft, top + 88, coordinatesLabel(), () -> {
-            MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
-            MarcoConfig.save();
-        }, MarcoState.coordinatesHudEnabled);
-        addToggle(col2, top + 88, toolManagerLabel(), () -> {
-            SmartToolManager.enabled = !SmartToolManager.enabled;
-            MarcoConfig.save();
-        }, SmartToolManager.enabled);
-        addToggle(contentLeft, top + 145, pathfindingLabel(), () -> {
-            PathfindingAssist.enabled = !PathfindingAssist.enabled;
-            if (!PathfindingAssist.enabled) PathfindingAssist.clearAutomationTarget();
-            MarcoConfig.save();
-        }, PathfindingAssist.enabled);
-        addToggle(col2, top + 145, autoWalkLabel(), () -> {
-            PathfindingAssist.autoWalk = !PathfindingAssist.autoWalk;
-            if (!PathfindingAssist.autoWalk) PathfindingAssist.clearAutomationTarget();
-            MarcoConfig.save();
-        }, PathfindingAssist.autoWalk);
-        addToggle(contentLeft, top + 202, playerEspLabel(), () -> {
-            EntityEsp.playersEnabled = !EntityEsp.playersEnabled;
-            MarcoConfig.save();
-        }, EntityEsp.playersEnabled);
-        addToggle(col2, top + 202, mobEspLabel(), () -> {
-            EntityEsp.mobsEnabled = !EntityEsp.mobsEnabled;
-            MarcoConfig.save();
-        }, EntityEsp.mobsEnabled);
+        addNavButton(left + 10, top + 88, "Navigation", Page.NAVIGATION);
+        addNavButton(left + 10, top + 114, "Visuals", Page.VISUALS);
+        addNavButton(left + 10, top + 140, "Utilities", Page.UTILITIES);
 
-        addAction(contentLeft, top + 244, 174, "Navigate to waypoint", b -> {
-            if (MarcoState.waypoint != null && MarcoState.clientEnabled) {
-                PathfindingAssist.setAutomationTarget(MarcoState.waypoint);
-            }
-        });
-        addAction(col2, top + 244, 174, "UPDATE MARCO", b -> {
-            MarcoUpdater.checkForUpdates();
-        });
-        addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
-            Minecraft client = Minecraft.getInstance();
-            if (client.player != null) {
-                MarcoState.waypoint = client.player.blockPosition();
-                MarcoConfig.save();
-            }
-        });
-        addAction(col2, top + 275, 174, "Clear waypoint", b -> {
-            MarcoState.waypoint = null;
-            MarcoConfig.save();
-        });
-        addAction(contentLeft, top + 306, 174, "Load schematic", b -> MarcoState.loadFirstSchematic());
-        addAction(col2, top + 306, 174, "Start building", b -> SchematicBuilder.start(Minecraft.getInstance()));
-        addAction(contentLeft, top + 337, 174, "Pause building", b -> SchematicBuilder.stop());
-        addToggle(col2, top + 337, salePreviewLabel(), () -> {
-            SellPlanner.previewEnabled = !SellPlanner.previewEnabled;
-            SellPlanner.refresh(Minecraft.getInstance());
-        }, SellPlanner.previewEnabled);
+        int rowCount = pageRowCount();
+        int maxScroll = Math.max(0, rowCount * 34 - 226);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+        for (int row = 0; row < rowCount; row++) {
+            int y = top + 112 + row * 34 - scrollOffset;
+            if (y < top + 110 || y + 20 > top + 350) continue;
+            int x = (row % 2 == 0) ? contentLeft : col2;
+            addPageRow(row, x, y);
+        }
     }
 
-    private void addToggle(int x, int y, Component label, Runnable action, boolean active) {
+    private void addNavButton(int x, int y, String label, Page target) {
+        boolean selected = page == target;
+        this.addRenderableWidget(Button.builder(Component.literal((selected ? "› " : "") + label),
+                b -> Minecraft.getInstance().gui.setScreen(new MarcoScreen(target, 0)))
+                .bounds(x, y, 96, 20).build());
+    }
+
+    private void addPageRow(int row, int x, int y) {
+        switch (page) {
+            case NAVIGATION -> {
+                switch (row) {
+                    case 0 -> addToggle(x, y, toggle("Pathfinding", PathfindingAssist.enabled), () -> {
+                        PathfindingAssist.enabled = !PathfindingAssist.enabled;
+                        if (!PathfindingAssist.enabled) PathfindingAssist.clearAutomationTarget();
+                        MarcoConfig.save();
+                    });
+                    case 1 -> addToggle(x, y, toggle("Auto-walk", PathfindingAssist.autoWalk), () -> {
+                        PathfindingAssist.autoWalk = !PathfindingAssist.autoWalk;
+                        if (!PathfindingAssist.autoWalk) PathfindingAssist.clearAutomationTarget();
+                        MarcoConfig.save();
+                    });
+                    case 2 -> addAction(x, y, "Set waypoint", b -> {
+                        Minecraft client = Minecraft.getInstance();
+                        if (client.player != null) {
+                            MarcoState.waypoint = client.player.blockPosition();
+                            MarcoConfig.save();
+                        }
+                    });
+                    case 3 -> addAction(x, y, "Clear waypoint", b -> {
+                        MarcoState.waypoint = null;
+                        MarcoConfig.save();
+                    });
+                    case 4 -> addAction(x, y, "Navigate to waypoint", b -> {
+                        if (MarcoState.waypoint != null && MarcoState.clientEnabled)
+                            PathfindingAssist.setAutomationTarget(MarcoState.waypoint);
+                    });
+                    case 5 -> addAction(x, y, "Load schematic", b -> MarcoState.loadFirstSchematic());
+                    case 6 -> addAction(x, y, "Start building", b -> SchematicBuilder.start(Minecraft.getInstance()));
+                    case 7 -> addAction(x, y, "Pause building", b -> SchematicBuilder.stop());
+                }
+            }
+            case VISUALS -> {
+                switch (row) {
+                    case 0 -> addToggle(x, y, toggle("Coordinates HUD", MarcoState.coordinatesHudEnabled), () -> {
+                        MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
+                        MarcoConfig.save();
+                    });
+                    case 1 -> addToggle(x, y, toggle("Player ESP", EntityEsp.playersEnabled), () -> {
+                        EntityEsp.playersEnabled = !EntityEsp.playersEnabled;
+                        MarcoConfig.save();
+                    });
+                    case 2 -> addToggle(x, y, toggle("Mob ESP", EntityEsp.mobsEnabled), () -> {
+                        EntityEsp.mobsEnabled = !EntityEsp.mobsEnabled;
+                        MarcoConfig.save();
+                    });
+                }
+            }
+            case UTILITIES -> {
+                switch (row) {
+                    case 0 -> addToggle(x, y, toggle("Smart tools", SmartToolManager.enabled), () -> {
+                        SmartToolManager.enabled = !SmartToolManager.enabled;
+                        MarcoConfig.save();
+                    });
+                    case 1 -> addToggle(x, y, toggle("Sale preview", SellPlanner.previewEnabled), () -> {
+                        SellPlanner.previewEnabled = !SellPlanner.previewEnabled;
+                        SellPlanner.refresh(Minecraft.getInstance());
+                    });
+                    case 2 -> addAction(x, y, "Check for updates", b -> MarcoUpdater.checkForUpdates());
+                }
+            }
+        }
+    }
+
+    private int pageRowCount() {
+        return switch (page) {
+            case NAVIGATION -> 8;
+            case VISUALS -> 3;
+            case UTILITIES -> 3;
+        };
+    }
+
+    private void addToggle(int x, int y, Component label, Runnable action) {
         this.addRenderableWidget(Button.builder(label, b -> {
             action.run();
             refreshScreen();
-        }).bounds(x, y, 174, 25).build());
+        }).bounds(x, y, 170, 20).build());
     }
 
-    private void addAction(int x, int y, int width, String label, java.util.function.Consumer<Button> action) {
+    private void addAction(int x, int y, String label, java.util.function.Consumer<Button> action) {
         this.addRenderableWidget(Button.builder(Component.literal(label), action::accept)
-                .bounds(x, y, width, 25).build());
+                .bounds(x, y, 170, 20).build());
     }
 
     private void refreshScreen() {
-        Minecraft.getInstance().gui.setScreen(new MarcoScreen());
+        Minecraft.getInstance().gui.setScreen(new MarcoScreen(page, scrollOffset));
     }
 
     private static Component toggle(String name, boolean enabled) {
-        return Component.literal(name + "   " + (enabled ? "ON" : "OFF"));
+        return Component.literal(name + "  " + (enabled ? "ON" : "OFF"));
     }
-    private static Component coordinatesLabel() { return toggle("Coordinates HUD", MarcoState.coordinatesHudEnabled); }
-    private static Component toolManagerLabel() { return toggle("Smart tools", SmartToolManager.enabled); }
-    private static Component pathfindingLabel() { return toggle("Pathfinding", PathfindingAssist.enabled); }
-    private static Component autoWalkLabel() { return toggle("Auto-walk", PathfindingAssist.autoWalk); }
-    private static Component playerEspLabel() { return toggle("Player ESP", EntityEsp.playersEnabled); }
-    private static Component mobEspLabel() { return toggle("Mob ESP", EntityEsp.mobsEnabled); }
-    private static Component salePreviewLabel() { return toggle("Sale preview", SellPlanner.previewEnabled); }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseX >= contentLeft && mouseX <= left + 510
+                && mouseY >= top + 108 && mouseY <= top + 352) {
+            int maxScroll = Math.max(0, pageRowCount() * 34 - 226);
+            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 34));
+            if (next != scrollOffset) {
+                scrollOffset = next;
+                Minecraft.getInstance().gui.setScreen(new MarcoScreen(page, scrollOffset));
+            }
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
 
     @Override
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
@@ -137,15 +196,24 @@ public final class MarcoScreen extends Screen {
         graphics.fill(left, top, left + 116, bottom, SIDEBAR);
         graphics.fill(left, top, right, top + 3, ACCENT);
         graphics.fill(left + 116, top + 16, left + 117, bottom - 16, LINE);
-        drawCard(graphics, contentLeft, top + 45, 174, 31, MarcoState.clientEnabled);
-        drawCard(graphics, contentLeft + 184, top + 45, 174, 31, MarcoState.autoUpdateEnabled);
+        drawCard(graphics, contentLeft, top + 47, 170, 25, MarcoState.clientEnabled);
+        drawCard(graphics, contentLeft + 178, top + 47, 170, 25, MarcoState.autoUpdateEnabled);
 
-        drawCard(graphics, contentLeft, top + 80, 174, 43, MarcoState.coordinatesHudEnabled);
-        drawCard(graphics, contentLeft + 184, top + 80, 174, 43, SmartToolManager.enabled);
-        drawCard(graphics, contentLeft, top + 137, 174, 43, PathfindingAssist.enabled);
-        drawCard(graphics, contentLeft + 184, top + 137, 174, 43, PathfindingAssist.autoWalk);
-        drawCard(graphics, contentLeft, top + 194, 174, 43, EntityEsp.playersEnabled);
-        drawCard(graphics, contentLeft + 184, top + 194, 174, 43, EntityEsp.mobsEnabled);
+        for (int row = 0; row < pageRowCount(); row++) {
+            int y = top + 110 + row * 34 - scrollOffset;
+            if (y >= top + 108 && y + 24 <= top + 352) {
+                int x = (row % 2 == 0) ? contentLeft : contentLeft + 178;
+                drawCard(graphics, x, y, 170, 24, isRowActive(row));
+            }
+        }
+    }
+
+    private boolean isRowActive(int row) {
+        return switch (page) {
+            case NAVIGATION -> row == 0 ? PathfindingAssist.enabled : row == 1 && PathfindingAssist.autoWalk;
+            case VISUALS -> row == 0 ? MarcoState.coordinatesHudEnabled : row == 1 ? EntityEsp.playersEnabled : EntityEsp.mobsEnabled;
+            case UTILITIES -> row == 0 ? SmartToolManager.enabled : row == 1 && SellPlanner.previewEnabled;
+        };
     }
 
     private void drawCard(GuiGraphicsExtractor graphics, int x, int y, int w, int h, boolean active) {
@@ -160,22 +228,19 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "MARCO", left + 17, top + 18, ACCENT, true);
         graphics.text(this.font, "CLIENT", left + 17, top + 33, MUTED, false);
         graphics.text(this.font, "MODULES", left + 17, top + 70, TEXT, true);
-        graphics.text(this.font, "Navigation", left + 17, top + 91, MUTED, false);
-        graphics.text(this.font, "Visuals", left + 17, top + 109, MUTED, false);
-        graphics.text(this.font, "Utilities", left + 17, top + 127, MUTED, false);
-        graphics.text(this.font, "CLIENT", left + 17, top + 286, MUTED, true);
-        graphics.text(this.font, "Configs", left + 17, top + 306, TEXT, false);
-        graphics.text(this.font, "v1.1  •  Fabric", left + 17, top + 343, MUTED, false);
+        graphics.text(this.font, "v1.1  Fabric", left + 17, top + 343, MUTED, false);
 
         graphics.text(this.font, "MARCO CONTROL", contentLeft, top + 20, TEXT, true);
-        graphics.text(this.font, "Master switch and update preference", contentLeft, top + 39, MUTED, false);
-        graphics.text(this.font, "MODULES", contentLeft, top + 80, ACCENT, true);
-        graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
-        graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
-        graphics.text(this.font, "UPDATER  " + (MarcoState.autoUpdateEnabled ? "AUTO" : "MANUAL"), contentLeft + 184, top + 274, ACCENT, true);
-        graphics.text(this.font, MarcoUpdater.status(), contentLeft + 184, top + 286, MUTED, false);
-        if (SellPlanner.previewEnabled) {
-            graphics.text(this.font, SellPlanner.status(), contentLeft, top + 274, MUTED, false);
+        graphics.text(this.font, "Master switches", contentLeft, top + 37, MUTED, false);
+        graphics.text(this.font, page.name(), contentLeft, top + 87, ACCENT, true);
+        graphics.text(this.font, "Scroll with mouse wheel", contentLeft, top + 357, MUTED, false);
+        if (page == Page.UTILITIES) {
+            graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 334, MUTED, false);
+            if (SellPlanner.previewEnabled)
+                graphics.text(this.font, SellPlanner.status(), contentLeft + 178, top + 334, MUTED, false);
+        }
+        if (page == Page.NAVIGATION) {
+            graphics.text(this.font, SchematicBuilder.status(), contentLeft + 178, top + 357, MUTED, false);
         }
     }
 
