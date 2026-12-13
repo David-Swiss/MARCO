@@ -33,7 +33,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BagelClient-${{ steps.version.outputs.version }}-Fabric-26.3
-          path: build/libs/*.jar
+          path: build/libs/BagelClient-${{ steps.version.outputs.version }}.jar
           if-no-files-found: error
       - name: Publish to Modrinth
         env:
