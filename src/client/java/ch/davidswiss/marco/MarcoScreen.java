@@ -107,7 +107,7 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "MARCO CLIENT", left, top, GREEN, true);
         graphics.text(this.font, "Fabric 26.3  |  Right Shift", left, top + 16, MUTED, false);
         graphics.fill(left, top + 32, left + 276, top + 33, 0xFF39434D);
-        graphics.text(this.font, SchematicBuilder.status(), left, top + 278, MUTED, false);
+        graphics.text(this.font, SchematicBuilder.status(), left, top + 312, MUTED, false);
     }
 
     @Override
