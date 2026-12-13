@@ -1,19 +1,46 @@
 # MARCO Client
 
-A lightweight Fabric client-side mod for Minecraft Java 26.3.
+A lightweight, client-side Fabric utility mod for Minecraft Java 26.3.
 
-## Current prototype (0.1.0)
+## Features currently implemented
 
-- Right Shift opens/closes the MARCO menu.
-- Dark interface with neon-green accents.
-- Clickable module toggles (prototype UI only).
-- Client-side only; no server plugin required.
+- Right Shift opens and closes the MARCO menu.
+- Dark menu with neon-green accents.
+- Coordinates and waypoint HUD.
+- Waypoint route planner for flat, walkable areas in chunks currently loaded by the client. It displays a route; it does **not** move the player automatically.
+- Smart Tool Manager selects the best matching tool already in the hotbar while the player is mining. It does **not** mine or attack automatically.
+- Player and mob outlines for entities already known to the local client. It does not reveal entities outside client tracking or read hidden server data.
+- Basic Litematica `.litematic` reader and schematic placement helper using ordinary game interactions.
 
-The current toggles are interface placeholders. They do not yet automate farming, mining, movement, or reveal hidden server-side information. Later features will be implemented only for legitimate client-visible data and permitted server activity.
+## Important limitations
 
-## Build
+This is an early prototype, not a finished automation client. Schematic placement requires the needed blocks in the hotbar and the player to be close enough to a valid support face. It does not break blocks, navigate automatically, or bypass server permissions. Placement is subject to the server accepting normal interactions. Litematic rotation/mirror transforms and all schematic edge cases are not yet supported.
 
-Requirements: JDK 25 and Gradle 9.6 or newer.
+The build pipeline confirms that the project compiles; it does not replace testing inside Minecraft. Back up worlds before testing experimental mods.
+
+## Install normally
+
+1. Use a Minecraft Java 26.3 Fabric instance.
+2. Install Fabric Loader 0.20.1 or newer and Fabric API 0.169.0+26.3.
+3. Download the `MARCO-Fabric-26.3` artifact from the latest successful [GitHub Actions build](https://github.com/David-Swiss/MARCO/actions/workflows/build.yml).
+4. Extract the ZIP and copy **`marco-0.1.0.jar`** (not the `-sources.jar`) into that instance's `mods` folder.
+5. Start the Fabric instance and press **Right Shift** to open MARCO.
+
+## Install or add MARCO with Hotwire
+
+[Hotwire](https://modrinth.com/mod/irenehotwire) supports Fabric on Minecraft 26.3 and can add a mod from a JAR while the game is running.
+
+1. Install Hotwire in the same Fabric 26.3 instance and start Minecraft.
+2. Download the MARCO build artifact from the GitHub Actions link above and extract the ZIP.
+3. Open Hotwire with **H** or `/hotwire`.
+4. Use Hotwire's add-mod option to select `marco-0.1.0.jar` (or drop the JAR onto its screen).
+5. If Hotwire reports that MARCO or a dependency needs a restart, follow that message and restart the instance.
+
+Hotwire is in beta, so live adding or switching MARCO is not guaranteed. The normal `mods`-folder installation is the reliable fallback. MARCO does not bundle Hotwire or call its API.
+
+## Build from source
+
+Requirements: JDK 25 and Gradle 9.8.0 or newer.
 
 Run:
 
@@ -21,12 +48,11 @@ Run:
 gradle build
 ```
 
-The mod jar will be created in `build/libs/`.
-
-## Install
-
-Put the built `marco-0.1.0.jar` into the Minecraft instance's `mods` folder. Install Fabric Loader 0.20.1+ and Fabric API 0.169.0+26.3.
+The mod JAR is created in `build/libs/`.
 
 ## Compatibility
 
-Target: Minecraft Java 26.3, Fabric, Java 25+.
+- Minecraft Java Edition 26.3
+- Fabric Loader 0.20.1+
+- Fabric API 0.169.0+26.3
+- Java 25+
