@@ -1,0 +1,77 @@
+package ch.davidswiss.marco;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+/** Persists MARCO client preferences between game launches. */
+public final class MarcoConfig {
+    private MarcoConfig() {}
+
+    private static Path file() {
+        return Minecraft.getInstance().gameDirectory.toPath()
+                .resolve("config").resolve("marco.properties");
+    }
+
+    public static void load() {
+        Path path = file();
+        if (!Files.isRegularFile(path)) return;
+        Properties p = new Properties();
+        try (InputStream in = Files.newInputStream(path)) {
+            p.load(in);
+            MarcoState.coordinatesHudEnabled = bool(p, "coordinatesHud", MarcoState.coordinatesHudEnabled);
+            SmartToolManager.enabled = bool(p, "smartTools", SmartToolManager.enabled);
+            PathfindingAssist.enabled = bool(p, "pathfinding", PathfindingAssist.enabled);
+            PathfindingAssist.autoWalk = bool(p, "autoWalk", PathfindingAssist.autoWalk);
+            EntityEsp.playersEnabled = bool(p, "playerEsp", EntityEsp.playersEnabled);
+            EntityEsp.mobsEnabled = bool(p, "mobEsp", EntityEsp.mobsEnabled);
+            if (p.containsKey("waypoint.x") && p.containsKey("waypoint.y") && p.containsKey("waypoint.z")) {
+                MarcoState.waypoint = new BlockPos(
+                        Integer.parseInt(p.getProperty("waypoint.x")),
+                        Integer.parseInt(p.getProperty("waypoint.y")),
+                        Integer.parseInt(p.getProperty("waypoint.z")));
+            }
+        } catch (Exception exception) {
+            System.err.println("[MARCO] Could not load config: " + exception.getMessage());
+        }
+    }
+
+    public static void save() {
+        Path path = file();
+        Properties p = new Properties();
+        p.setProperty("coordinatesHud", Boolean.toString(MarcoState.coordinatesHudEnabled));
+        p.setProperty("smartTools", Boolean.toString(SmartToolManager.enabled));
+        p.setProperty("pathfinding", Boolean.toString(PathfindingAssist.enabled));
+        p.setProperty("autoWalk", Boolean.toString(PathfindingAssist.autoWalk));
+        p.setProperty("playerEsp", Boolean.toString(EntityEsp.playersEnabled));
+        p.setProperty("mobEsp", Boolean.toString(EntityEsp.mobsEnabled));
+        BlockPos waypoint = MarcoState.waypoint;
+        if (waypoint != null) {
+            p.setProperty("waypoint.x", Integer.toString(waypoint.getX()));
+            p.setProperty("waypoint.y", Integer.toString(waypoint.getY()));
+            p.setProperty("waypoint.z", Integer.toString(waypoint.getZ()));
+        } else {
+            p.remove("waypoint.x");
+            p.remove("waypoint.y");
+            p.remove("waypoint.z");
+        }
+        try {
+            Files.createDirectories(path.getParent());
+            try (OutputStream out = Files.newOutputStream(path)) {
+                p.store(out, "MARCO client settings");
+            }
+        } catch (Exception exception) {
+            System.err.println("[MARCO] Could not save config: " + exception.getMessage());
+        }
+    }
+
+    private static boolean bool(Properties p, String key, boolean fallback) {
+        String value = p.getProperty(key);
+        return value == null ? fallback : Boolean.parseBoolean(value);
+    }
+}
