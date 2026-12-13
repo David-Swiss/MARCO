@@ -11,6 +11,9 @@ import java.util.Properties;
 
 /** Persists MARCO client preferences between game launches. */
 public final class MarcoConfig {
+    private static long lastModified = -1L;
+    private static int reloadCheckTicks;
+
     private MarcoConfig() {}
 
     private static Path file() {
@@ -36,8 +39,26 @@ public final class MarcoConfig {
                         Integer.parseInt(p.getProperty("waypoint.y")),
                         Integer.parseInt(p.getProperty("waypoint.z")));
             }
+            lastModified = Files.getLastModifiedTime(path).toMillis();
         } catch (Exception exception) {
             System.err.println("[MARCO] Could not load config: " + exception.getMessage());
+        }
+    }
+
+    /** Reloads external settings edits while Minecraft is running. */
+    public static void tickHotReload() {
+        if (++reloadCheckTicks < 20) return;
+        reloadCheckTicks = 0;
+        Path path = file();
+        try {
+            if (!Files.isRegularFile(path)) return;
+            long modified = Files.getLastModifiedTime(path).toMillis();
+            if (lastModified >= 0L && modified != lastModified) {
+                load();
+                System.out.println("[MARCO] Settings hot-reloaded.");
+            }
+        } catch (Exception exception) {
+            System.err.println("[MARCO] Could not check config: " + exception.getMessage());
         }
     }
 
@@ -65,6 +86,7 @@ public final class MarcoConfig {
             try (OutputStream out = Files.newOutputStream(path)) {
                 p.store(out, "MARCO client settings");
             }
+            lastModified = Files.getLastModifiedTime(path).toMillis();
         } catch (Exception exception) {
             System.err.println("[MARCO] Could not save config: " + exception.getMessage());
         }
