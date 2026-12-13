@@ -1,76 +1,67 @@
 package ch.davidswiss.marco;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public final class MarcoScreen extends Screen {
     private static final int GREEN = 0xFF62FF75;
     private static final int PANEL = 0xF0141A20;
-    private static final int ROW = 0xFF202830;
-    private static final Map<String, Boolean> MODULES = new LinkedHashMap<>();
-
-    static {
-        MODULES.put("Schematic helper", false);
-        MODULES.put("Farm tracker", false);
-        MODULES.put("Economy tracker", false);
-        MODULES.put("Inventory helper", false);
-        MODULES.put("Waypoints", false);
-        MODULES.put("Resource overlay", false);
-    }
+    private static final int MUTED = 0xFF9AA7B3;
 
     public MarcoScreen() {
         super(Component.literal("MARCO Client"));
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        this.renderBackground(graphics, mouseX, mouseY, delta);
-
+    protected void init() {
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 112;
-        int right = left + 300;
-        int bottom = top + 224;
+        int top = this.height / 2 - 82;
 
-        graphics.fill(left, top, right, bottom, PANEL);
-        graphics.fill(left, top, right, top + 3, GREEN);
-        graphics.drawString(this.font, "MARCO CLIENT", left + 14, top + 13, GREEN);
-        graphics.drawString(this.font, "0.1.0  |  FABRIC 26.3", left + 14, top + 29, 0xFF9AA7B3);
-        graphics.fill(left + 12, top + 47, right - 12, top + 48, 0xFF39434D);
+        this.addRenderableWidget(Button.builder(coordinatesLabel(), button -> {
+            MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
+            button.setMessage(coordinatesLabel());
+        }).bounds(left + 12, top + 52, 276, 20).build());
 
-        int y = top + 59;
-        for (Map.Entry<String, Boolean> entry : MODULES.entrySet()) {
-            graphics.fill(left + 12, y - 4, right - 12, y + 17, ROW);
-            graphics.drawString(this.font, entry.getKey(), left + 20, y + 2, 0xFFE8EDF2);
-            String state = entry.getValue() ? "ON" : "OFF";
-            int color = entry.getValue() ? GREEN : 0xFF89939D;
-            graphics.drawString(this.font, "[" + state + "]", right - 48, y + 2, color);
-            y += 25;
-        }
+        this.addRenderableWidget(Button.builder(Component.literal("Set waypoint at my position"), button -> {
+            Minecraft client = Minecraft.getInstance();
+            if (client.player != null) {
+                MarcoState.waypoint = client.player.blockPosition();
+            }
+        }).bounds(left + 12, top + 78, 276, 20).build());
 
-        graphics.drawString(this.font, "Click a module to toggle it", left + 14, bottom - 20, 0xFF9AA7B3);
-        super.render(graphics, mouseX, mouseY, delta);
+        this.addRenderableWidget(Button.builder(Component.literal("Clear waypoint"), button -> {
+            MarcoState.waypoint = null;
+        }).bounds(left + 12, top + 104, 276, 20).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
+                .bounds(left + 12, top + 134, 276, 20).build());
+    }
+
+    private static Component coordinatesLabel() {
+        return Component.literal("Coordinates HUD: " + (MarcoState.coordinatesHudEnabled ? "ON" : "OFF"));
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button == 0) {
-            int left = this.width / 2 - 150;
-            int top = this.height / 2 - 112;
-            int y = top + 55;
-            for (String name : MODULES.keySet()) {
-                if (mouseX >= left + 12 && mouseX <= left + 288
-                        && mouseY >= y && mouseY <= y + 21) {
-                    MODULES.put(name, !MODULES.get(name));
-                    return true;
-                }
-                y += 25;
-            }
-        }
-        return super.mouseClicked(mouseX, mouseY, button);
+    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractBackground(graphics, mouseX, mouseY, delta);
+        int left = this.width / 2 - 150;
+        int top = this.height / 2 - 82;
+        graphics.fill(left, top, left + 300, top + 168, PANEL);
+        graphics.fill(left, top, left + 300, top + 3, GREEN);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        int left = this.width / 2 - 138;
+        int top = this.height / 2 - 68;
+        graphics.text(this.font, "MARCO CLIENT", left, top, GREEN, true);
+        graphics.text(this.font, "Fabric 26.3  |  Right Shift", left, top + 18, MUTED, false);
+        graphics.fill(left, top + 36, left + 276, top + 37, 0xFF39434D);
+        graphics.text(this.font, "WORKING: coordinates + waypoint tools", left, top + 120, MUTED, false);
     }
 
     @Override
