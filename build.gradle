@@ -45,7 +45,7 @@ modrinth {
     versionNumber = project.mod_version
     versionName = "MARCO ${project.mod_version} for Minecraft ${project.minecraft_version}"
     versionType = "release"
-    uploadFile = remapJar
+    uploadFile = tasks.named('remapJar').get().archiveFile.get().asFile
     gameVersions = [project.minecraft_version]
     loaders = ["fabric"]
     changelog = "MARCO ${project.mod_version} release for Minecraft ${project.minecraft_version}."
