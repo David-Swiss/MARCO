@@ -90,7 +90,7 @@ public final class MarcoScreen extends Screen {
     }
 
     private void refreshScreen() {
-        Minecraft.getInstance().setScreen(new MarcoScreen());
+        Minecraft.getInstance().gui.setScreen(new MarcoScreen());
     }
 
     private static Component toggle(String name, boolean enabled) {
@@ -144,7 +144,7 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "Modules", contentLeft, top + 20, TEXT, true);
         graphics.text(this.font, "Toggle a feature to enable or disable it", contentLeft, top + 39, MUTED, false);
         graphics.text(this.font, "ALL", contentLeft, top + 62, ACCENT, true);
-        graphics.text(this.font, "Left click: toggle  •  Right click: settings", contentLeft, top + 369, MUTED, false);
+        graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
         graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
         if (SellPlanner.previewEnabled) {
             graphics.text(this.font, SellPlanner.status(), contentLeft, top + 258, MUTED, false);
