@@ -28,7 +28,7 @@ public final class MarcoScreen extends Screen {
     public MarcoScreen() { this(Page.NAVIGATION, 0); }
 
     private MarcoScreen(Page page, int scrollOffset) {
-        super(Component.literal("MARCO"));
+        super(Component.literal("BagelClient"));
         this.page = page;
         this.scrollOffset = scrollOffset;
     }
@@ -40,7 +40,7 @@ public final class MarcoScreen extends Screen {
         contentLeft = left + 132;
         int col2 = contentLeft + 178;
 
-        addToggle(contentLeft, top + 51, toggle("MARCO CLIENT", MarcoState.clientEnabled), () -> {
+        addToggle(contentLeft, top + 51, toggle("BAGELCLIENT", MarcoState.clientEnabled), () -> {
             MarcoState.clientEnabled = !MarcoState.clientEnabled;
             if (!MarcoState.clientEnabled) {
                 if (SchematicBuilder.isRunning()) SchematicBuilder.stop();
@@ -225,12 +225,12 @@ public final class MarcoScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
-        graphics.text(this.font, "MARCO", left + 17, top + 18, ACCENT, true);
+        graphics.text(this.font, "BAGELCLIENT", left + 17, top + 18, ACCENT, true);
         graphics.text(this.font, "CLIENT", left + 17, top + 33, MUTED, false);
         graphics.text(this.font, "MODULES", left + 17, top + 70, TEXT, true);
-        graphics.text(this.font, "v1.1  Fabric", left + 17, top + 343, MUTED, false);
+        graphics.text(this.font, "v1.3  Fabric", left + 17, top + 343, MUTED, false);
 
-        graphics.text(this.font, "MARCO CONTROL", contentLeft, top + 20, TEXT, true);
+        graphics.text(this.font, "BAGELCLIENT CONTROL", contentLeft, top + 20, TEXT, true);
         graphics.text(this.font, "Master switches", contentLeft, top + 37, MUTED, false);
         graphics.text(this.font, page.name(), contentLeft, top + 87, ACCENT, true);
         graphics.text(this.font, "Scroll with mouse wheel", contentLeft, top + 357, MUTED, false);
