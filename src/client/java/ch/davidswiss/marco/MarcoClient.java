@@ -27,6 +27,13 @@ public final class MarcoClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MarcoConfig.tickHotReload();
+            if (!MarcoState.clientEnabled) {
+                if (SchematicBuilder.isRunning()) SchematicBuilder.stop();
+                PathfindingAssist.autoWalk = false;
+                PathfindingAssist.clearAutomationTarget();
+                EntityEsp.clearHighlights();
+                return;
+            }
             SchematicBuilder.tick(client);
             SmartToolManager.tick(client);
             EntityEsp.tick(client);
@@ -49,7 +56,7 @@ public final class MarcoClient implements ClientModInitializer {
 
     private static void extractHud(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
-        if (!MarcoState.coordinatesHudEnabled || client.player == null || client.gui.hud.isHidden()) {
+        if (!MarcoState.clientEnabled || !MarcoState.coordinatesHudEnabled || client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
