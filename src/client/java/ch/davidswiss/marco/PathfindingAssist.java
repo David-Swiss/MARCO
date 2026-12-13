@@ -57,6 +57,7 @@ public final class PathfindingAssist {
             automationTarget = null;
             stopWalking(client);
             status = "Auto-walk paused: manual keyboard input";
+            MarcoConfig.save();
             return;
         }
         if (refreshTicks-- > 0) {
@@ -70,7 +71,6 @@ public final class PathfindingAssist {
     }
 
     private static boolean hasManualMovementInput(Minecraft client) {
-        long window = client.getWindow().getWindow();
         return isPhysicallyDown(client, client.options.keyUp)
                 || isPhysicallyDown(client, client.options.keyDown)
                 || isPhysicallyDown(client, client.options.keyLeft)
