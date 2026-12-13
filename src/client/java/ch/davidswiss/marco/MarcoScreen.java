@@ -78,8 +78,8 @@ public final class MarcoScreen extends Screen {
                 PathfindingAssist.setAutomationTarget(MarcoState.waypoint);
             }
         });
-        addAction(col2, top + 244, 174, "Check for updates", b -> {
-            if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
+        addAction(col2, top + 244, 174, "UPDATE MARCO", b -> {
+            MarcoUpdater.checkForUpdates();
         });
         addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
             Minecraft client = Minecraft.getInstance();
