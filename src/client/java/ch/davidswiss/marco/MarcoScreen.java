@@ -18,7 +18,7 @@ public final class MarcoScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 82;
+        int top = this.height / 2 - 112;
 
         this.addRenderableWidget(Button.builder(coordinatesLabel(), button -> {
             MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
@@ -36,8 +36,12 @@ public final class MarcoScreen extends Screen {
             MarcoState.waypoint = null;
         }).bounds(left + 12, top + 104, 276, 20).build());
 
+        this.addRenderableWidget(Button.builder(Component.literal("Load first .litematic from /schematics"), button -> {
+            MarcoState.loadFirstSchematic();
+        }).bounds(left + 12, top + 134, 276, 20).build());
+
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
-                .bounds(left + 12, top + 134, 276, 20).build());
+                .bounds(left + 12, top + 164, 276, 20).build());
     }
 
     private static Component coordinatesLabel() {
@@ -48,8 +52,8 @@ public final class MarcoScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 82;
-        graphics.fill(left, top, left + 300, top + 168, PANEL);
+        int top = this.height / 2 - 112;
+        graphics.fill(left, top, left + 300, top + 198, PANEL);
         graphics.fill(left, top, left + 300, top + 3, GREEN);
     }
 
@@ -57,11 +61,23 @@ public final class MarcoScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 138;
-        int top = this.height / 2 - 68;
+        int top = this.height / 2 - 98;
         graphics.text(this.font, "MARCO CLIENT", left, top, GREEN, true);
         graphics.text(this.font, "Fabric 26.3  |  Right Shift", left, top + 18, MUTED, false);
         graphics.fill(left, top + 36, left + 276, top + 37, 0xFF39434D);
-        graphics.text(this.font, "WORKING: coordinates + waypoint tools", left, top + 120, MUTED, false);
+        graphics.text(this.font, "SCHEMATIC: " + MarcoState.schematicStatus, left, top + 120, MUTED, false);
+        if (MarcoState.schematicSummary != null) {
+            var summary = MarcoState.schematicSummary;
+            graphics.text(this.font, summary.name() + " | " + summary.regions() + " regions | " + summary.blocks() + " blocks",
+                    left, top + 132, GREEN, false);
+            int y = top + 144;
+            int shown = 0;
+            for (var material : summary.materials()) {
+                if (shown++ >= 3) break;
+                graphics.text(this.font, material.count() + "x " + material.blockId(), left, y, MUTED, false);
+                y += 11;
+            }
+        }
     }
 
     @Override
