@@ -61,8 +61,7 @@ public final class MarcoScreen extends Screen {
         addNavButton(left + 10, top + 140, "Utilities", Page.UTILITIES);
 
         int rowCount = pageRowCount();
-        int maxScroll = Math.max(0, rowCount * 34 - 226);
-        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScroll));
+        scrollOffset = Math.max(0, Math.min(scrollOffset, maxScrollOffset()));
         for (int row = 0; row < rowCount; row++) {
             int y = top + 112 + row * 34 - scrollOffset;
             if (y < top + 110 || y + 20 > top + 350) continue;
@@ -177,15 +176,25 @@ public final class MarcoScreen extends Screen {
         return Component.literal(name + "  " + (enabled ? "ON" : "OFF"));
     }
 
+    private int maxScrollOffset() {
+        // Rows start at top+112, are spaced 34px apart, and must fit above top+350.
+        return Math.max(0, pageRowCount() * 34 - 252);
+    }
+
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        if (mouseX >= contentLeft && mouseX <= left + 510
-                && mouseY >= top + 108 && mouseY <= top + 352) {
-            int maxScroll = Math.max(0, pageRowCount() * 34 - 226);
-            int next = Math.max(0, Math.min(maxScroll, scrollOffset - (int) Math.signum(verticalAmount) * 34));
-            if (next != scrollOffset) {
-                scrollOffset = next;
-                Minecraft.getInstance().gui.setScreen(new MarcoScreen(page, scrollOffset));
+        // Accept the wheel anywhere over the main panel, not just directly over a button.
+        if (mouseX >= left + 116 && mouseX <= left + 520
+                && mouseY >= top + 80 && mouseY <= top + 360) {
+            int maxScroll = maxScrollOffset();
+            if (verticalAmount != 0.0 && maxScroll > 0) {
+                int delta = (int) Math.round(verticalAmount * 34.0);
+                if (delta == 0) delta = verticalAmount > 0 ? 1 : -1;
+                int next = Math.max(0, Math.min(maxScroll, scrollOffset - delta));
+                if (next != scrollOffset) {
+                    scrollOffset = next;
+                    Minecraft.getInstance().gui.setScreen(new MarcoScreen(page, scrollOffset));
+                }
             }
             return true;
         }
