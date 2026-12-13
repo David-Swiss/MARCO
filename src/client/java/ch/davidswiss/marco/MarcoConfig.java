@@ -27,6 +27,8 @@ public final class MarcoConfig {
         Properties p = new Properties();
         try (InputStream in = Files.newInputStream(path)) {
             p.load(in);
+            MarcoState.clientEnabled = bool(p, "clientEnabled", MarcoState.clientEnabled);
+            MarcoState.autoUpdateEnabled = bool(p, "autoUpdateEnabled", MarcoState.autoUpdateEnabled);
             MarcoState.coordinatesHudEnabled = bool(p, "coordinatesHud", MarcoState.coordinatesHudEnabled);
             SmartToolManager.enabled = bool(p, "smartTools", SmartToolManager.enabled);
             PathfindingAssist.enabled = bool(p, "pathfinding", PathfindingAssist.enabled);
@@ -65,6 +67,8 @@ public final class MarcoConfig {
     public static void save() {
         Path path = file();
         Properties p = new Properties();
+        p.setProperty("clientEnabled", Boolean.toString(MarcoState.clientEnabled));
+        p.setProperty("autoUpdateEnabled", Boolean.toString(MarcoState.autoUpdateEnabled));
         p.setProperty("coordinatesHud", Boolean.toString(MarcoState.coordinatesHudEnabled));
         p.setProperty("smartTools", Boolean.toString(SmartToolManager.enabled));
         p.setProperty("pathfinding", Boolean.toString(PathfindingAssist.enabled));
