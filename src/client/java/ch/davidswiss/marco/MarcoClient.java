@@ -53,7 +53,7 @@ public final class MarcoClient implements ClientModInitializer {
 
         var waypoint = MarcoState.waypoint;
         if (waypoint != null) {
-            double distance = player.blockPosition().distToCenterSqr(waypoint.getCenter());
+            double dx = player.getX() - (waypoint.getX() + 0.5);\n            double dy = player.getY() - (waypoint.getY() + 0.5);\n            double dz = player.getZ() - (waypoint.getZ() + 0.5);\n            double distance = dx * dx + dy * dy + dz * dz;
             double blocks = Math.sqrt(distance);
             String marker = String.format(java.util.Locale.ROOT, "WAYPOINT  %d %d %d  |  %.1f m",
                     waypoint.getX(), waypoint.getY(), waypoint.getZ(), blocks);
