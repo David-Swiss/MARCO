@@ -178,6 +178,9 @@ public final class PathfindingAssist {
     }
 
     private static boolean walkable(Level level, BlockPos feet) {
+        if (!level.hasChunkAt(feet) || !level.hasChunkAt(feet.above()) || !level.hasChunkAt(feet.below())) {
+            return false;
+        }
         BlockPos head = feet.above();
         BlockPos floor = feet.below();
         return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
