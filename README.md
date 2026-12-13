@@ -9,7 +9,7 @@ A lightweight, client-side Fabric utility mod for Minecraft Java 26.3.
 - Coordinates and waypoint HUD.
 - Waypoint route planner for walkable areas in chunks currently loaded by the client, including one-block steps up and down.
 - Optional auto-walk follows the calculated waypoint route using ordinary movement and jump input. It does not break blocks, cross gaps, swim, or navigate caves and is limited to a small loaded area.
-- Smart Tool Manager selects the best matching tool already in the hotbar while the player is mining. It does **not** mine or attack automatically.
+- Smart Tool Manager selects the best tool already in the hotbar only while the player is actively mining a targeted block. It is disabled whenever an inventory or other screen is open and does **not** mine or attack automatically.
 - Player and mob outlines for entities already known to the local client. It does not reveal entities outside client tracking or read hidden server data.
 - Basic Litematica `.litematic` reader and schematic placement helper using ordinary game interactions.
 
