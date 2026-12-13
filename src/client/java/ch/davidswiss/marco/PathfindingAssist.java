@@ -22,6 +22,8 @@ public final class PathfindingAssist {
     private static String status = "Set a waypoint to calculate a route";
     private static int refreshTicks;
     private static BlockPos automationTarget;
+    private static boolean controllingForward;
+    private static boolean controllingJump;
 
     public static void setAutomationTarget(BlockPos target) {
         automationTarget = target;
@@ -81,20 +83,28 @@ public final class PathfindingAssist {
         }
         float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
         client.player.setYRot(yaw);
+        // Only assert controls MARCO needs; never clear the player's other movement keys.
         client.options.keyUp.setDown(true);
-        client.options.keyDown.setDown(false);
-        client.options.keyLeft.setDown(false);
-        client.options.keyRight.setDown(false);
-        client.options.keyJump.setDown(next.getY() > client.player.blockPosition().getY());
+        controllingForward = true;
+        if (next.getY() > client.player.blockPosition().getY()) {
+            client.options.keyJump.setDown(true);
+            controllingJump = true;
+        } else if (controllingJump) {
+            client.options.keyJump.setDown(false);
+            controllingJump = false;
+        }
     }
 
     private static void stopWalking(Minecraft client) {
         if (client == null || client.options == null) return;
-        client.options.keyUp.setDown(false);
-        client.options.keyDown.setDown(false);
-        client.options.keyLeft.setDown(false);
-        client.options.keyRight.setDown(false);
-        client.options.keyJump.setDown(false);
+        if (controllingForward) {
+            client.options.keyUp.setDown(false);
+            controllingForward = false;
+        }
+        if (controllingJump) {
+            client.options.keyJump.setDown(false);
+            controllingJump = false;
+        }
     }
 
     private static void calculate(Level level, BlockPos start, BlockPos target) {
