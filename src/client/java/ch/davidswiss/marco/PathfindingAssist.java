@@ -1,5 +1,6 @@
 package ch.davidswiss.marco;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
@@ -51,6 +52,13 @@ public final class PathfindingAssist {
             status = "Set a waypoint to calculate a route";
             return;
         }
+        if (autoWalk && hasManualMovementInput(client)) {
+            autoWalk = false;
+            automationTarget = null;
+            stopWalking(client);
+            status = "Auto-walk paused: manual keyboard input";
+            return;
+        }
         if (refreshTicks-- > 0) {
             if (autoWalk) followRoute(client);
             return;
@@ -59,6 +67,21 @@ public final class PathfindingAssist {
         calculate(client.level, client.player.blockPosition(), target);
         if (autoWalk) followRoute(client);
         else stopWalking(client);
+    }
+
+    private static boolean hasManualMovementInput(Minecraft client) {
+        long window = client.getWindow().getWindow();
+        return isPhysicallyDown(client, client.options.keyUp)
+                || isPhysicallyDown(client, client.options.keyDown)
+                || isPhysicallyDown(client, client.options.keyLeft)
+                || isPhysicallyDown(client, client.options.keyRight)
+                || isPhysicallyDown(client, client.options.keyJump)
+                || isPhysicallyDown(client, client.options.keySprint);
+    }
+
+    private static boolean isPhysicallyDown(Minecraft client, net.minecraft.client.KeyMapping mapping) {
+        int code = mapping.getKey().getValue();
+        return code >= 0 && InputConstants.isKeyDown(client.getWindow().getWindow(), code);
     }
 
     private static void followRoute(Minecraft client) {
@@ -98,11 +121,11 @@ public final class PathfindingAssist {
     private static void stopWalking(Minecraft client) {
         if (client == null || client.options == null) return;
         if (controllingForward) {
-            client.options.keyUp.setDown(false);
+            if (!isPhysicallyDown(client, client.options.keyUp)) client.options.keyUp.setDown(false);
             controllingForward = false;
         }
         if (controllingJump) {
-            client.options.keyJump.setDown(false);
+            if (!isPhysicallyDown(client, client.options.keyJump)) client.options.keyJump.setDown(false);
             controllingJump = false;
         }
     }
