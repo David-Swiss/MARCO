@@ -4,9 +4,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.resources.Identifier;
 
 public final class MarcoClient implements ClientModInitializer {
     private static KeyMapping openMenu;
@@ -14,23 +16,48 @@ public final class MarcoClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         KeyMapping.Category category = KeyMapping.Category.register(
-                ResourceLocation.fromNamespaceAndPath("marco", "main")
+                Identifier.fromNamespaceAndPath("marco", "main")
         );
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.marco.open_menu",
-                InputConstants.Type.KEYSYM,
-                InputConstants.KEY_RIGHT_SHIFT,
+                InputConstants.KEY_RSHIFT,
                 category
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.consumeClick()) {
-                if (client.screen == null) {
-                    client.setScreen(new MarcoScreen());
-                } else if (client.screen instanceof MarcoScreen) {
-                    client.setScreen(null);
+                if (client.gui.screen() == null) {
+                    client.gui.setScreen(new MarcoScreen());
+                } else if (client.gui.screen() instanceof MarcoScreen) {
+                    client.gui.setScreen(null);
                 }
             }
         });
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath("marco", "status_hud"),
+                MarcoClient::extractHud
+        );
+    }
+
+    private static void extractHud(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
+        Minecraft client = Minecraft.getInstance();
+        if (!MarcoState.coordinatesHudEnabled || client.player == null || client.gui.hud.isHidden()) {
+            return;
+        }
+
+        var player = client.player;
+        String coordinates = String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
+                player.getX(), player.getY(), player.getZ());
+        graphics.text(client.font, coordinates, 8, 8, 0xFF62FF75, true);
+
+        var waypoint = MarcoState.waypoint;
+        if (waypoint != null) {
+            double distance = player.blockPosition().distToCenterSqr(waypoint.getCenter());
+            double blocks = Math.sqrt(distance);
+            String marker = String.format(java.util.Locale.ROOT, "WAYPOINT  %d %d %d  |  %.1f m",
+                    waypoint.getX(), waypoint.getY(), waypoint.getZ(), blocks);
+            graphics.text(client.font, marker, 8, 22, 0xFFFFFFFF, true);
+        }
     }
 }
