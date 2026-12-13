@@ -26,6 +26,7 @@ public final class MarcoClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            MarcoConfig.tickHotReload();
             SchematicBuilder.tick(client);
             SmartToolManager.tick(client);
             EntityEsp.tick(client);
