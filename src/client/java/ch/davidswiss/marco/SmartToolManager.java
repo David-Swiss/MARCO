@@ -28,7 +28,7 @@ public final class SmartToolManager {
 
         var state = client.level.getBlockState(hit.getBlockPos());
         var inventory = client.player.getInventory();
-        int current = inventory.selected;
+        int current = inventory.getSelectedSlot();
         float currentSpeed = inventory.getItem(current).getDestroySpeed(state);
         int bestSlot = current;
         float bestSpeed = currentSpeed;
@@ -44,7 +44,7 @@ public final class SmartToolManager {
         }
 
         if (bestSlot != current) {
-            inventory.selected = bestSlot;
+            inventory.setSelectedSlot(bestSlot);
             lastSlot = bestSlot;
             cooldown = 5;
         }
