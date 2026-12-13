@@ -169,8 +169,8 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "MODULES", contentLeft, top + 80, ACCENT, true);
         graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
         graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
-        if (SellPlanner.previewEnabled) {
-            graphics.text(this.font, SellPlanner.status(), contentLeft, top + 258, MUTED, false);
+        if (MarcoState.autoUpdateEnabled) {\n            graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 258, MUTED, false);\n        }\n        if (SellPlanner.previewEnabled) {
+            graphics.text(this.font, SellPlanner.status(), contentLeft, top + 274, MUTED, false);
         }
     }
 
