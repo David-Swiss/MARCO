@@ -30,6 +30,21 @@ public final class MarcoScreen extends Screen {
         contentLeft = left + 132;
         int col2 = contentLeft + 184;
 
+        addToggle(contentLeft, top + 51, Component.literal("MARCO CLIENT   " + (MarcoState.clientEnabled ? "ON" : "OFF")), () -> {
+            MarcoState.clientEnabled = !MarcoState.clientEnabled;
+            if (!MarcoState.clientEnabled) {
+                if (SchematicBuilder.isRunning()) SchematicBuilder.stop();
+                PathfindingAssist.autoWalk = false;
+                PathfindingAssist.clearAutomationTarget();
+                EntityEsp.clearHighlights();
+            }
+            MarcoConfig.save();
+        }, MarcoState.clientEnabled);
+        addToggle(col2, top + 51, Component.literal("AUTO UPDATE   " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF")), () -> {
+            MarcoState.autoUpdateEnabled = !MarcoState.autoUpdateEnabled;
+            MarcoConfig.save();
+        }, MarcoState.autoUpdateEnabled);
+
         addToggle(contentLeft, top + 88, coordinatesLabel(), () -> {
             MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
             MarcoConfig.save();
@@ -112,7 +127,7 @@ public final class MarcoScreen extends Screen {
         graphics.fill(left, top, right, bottom, PANEL);
         graphics.fill(left, top, left + 116, bottom, SIDEBAR);
         graphics.fill(left, top, right, top + 3, ACCENT);
-        graphics.fill(left + 116, top + 16, left + 117, bottom - 16, LINE);
+        graphics.fill(left + 116, top + 16, left + 117, bottom - 16, LINE);\n        drawCard(graphics, contentLeft, top + 45, 174, 31, MarcoState.clientEnabled);\n        drawCard(graphics, contentLeft + 184, top + 45, 174, 31, MarcoState.autoUpdateEnabled);
 
         drawCard(graphics, contentLeft, top + 80, 174, 43, MarcoState.coordinatesHudEnabled);
         drawCard(graphics, contentLeft + 184, top + 80, 174, 43, SmartToolManager.enabled);
@@ -141,9 +156,9 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "Configs", left + 17, top + 306, TEXT, false);
         graphics.text(this.font, "v1.1  •  Fabric", left + 17, top + 343, MUTED, false);
 
-        graphics.text(this.font, "Modules", contentLeft, top + 20, TEXT, true);
-        graphics.text(this.font, "Toggle a feature to enable or disable it", contentLeft, top + 39, MUTED, false);
-        graphics.text(this.font, "ALL", contentLeft, top + 62, ACCENT, true);
+        graphics.text(this.font, "MARCO CONTROL", contentLeft, top + 20, TEXT, true);
+        graphics.text(this.font, "Master switch and update preference", contentLeft, top + 39, MUTED, false);
+        graphics.text(this.font, "MODULES", contentLeft, top + 80, ACCENT, true);
         graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
         graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
         if (SellPlanner.previewEnabled) {
