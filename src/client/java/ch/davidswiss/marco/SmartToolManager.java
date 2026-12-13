@@ -2,7 +2,6 @@ package ch.davidswiss.marco;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
@@ -26,29 +25,10 @@ public final class SmartToolManager {
         }
         if (!client.options.keyAttack.isDown()) return;
 
-        // When the player is actively swinging at an entity, prefer a sword
-        // already in the hotbar. No attack is triggered by the mod itself.
-        if (client.hitResult instanceof EntityHitResult) {
-            for (int slot = 0; slot < 9; slot++) {
-                var stack = client.player.getInventory().getItem(slot);
-                String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM
-                        .getKey(stack.getItem()).getPath();
-                if (!stack.isEmpty() && itemId.endsWith("_sword")) {
-                    if (client.player.getInventory().getSelectedSlot() != slot) {
-                        client.player.getInventory().setSelectedSlot(slot);
-                        cooldown = 5;
-                    }
-                    return;
-                }
-            }
-            return;
-        }
-
         if (!(client.hitResult instanceof BlockHitResult hit)
                 || client.hitResult.getType() != HitResult.Type.BLOCK) return;
 
-        var state = client.level.getBlockState(hit.getBlockPos());
-        var inventory = client.player.getInventory();
+        var state = client.level.getBlockState(hit.getBlockPos());        var inventory = client.player.getInventory();
         int current = inventory.getSelectedSlot();
         float currentSpeed = inventory.getItem(current).getDestroySpeed(state);
         int bestSlot = current;
