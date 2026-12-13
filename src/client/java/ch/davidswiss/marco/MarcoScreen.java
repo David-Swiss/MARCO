@@ -35,45 +35,45 @@ public final class MarcoScreen extends Screen {
             button.setMessage(pathfindingLabel());
         }).bounds(left + 12, top + 96, 276, 20).build());
 
-        this.addRenderableWidget(Button.builder(Component.literal("Auto-walk: " + (PathfindingAssist.autoWalk ? "ON" : "OFF")), button -> {
+        this.addRenderableWidget(Button.builder(autoWalkLabel(), button -> {
             PathfindingAssist.autoWalk = !PathfindingAssist.autoWalk;
             if (!PathfindingAssist.autoWalk) PathfindingAssist.clearAutomationTarget();
-            button.setMessage(Component.literal("Auto-walk: " + (PathfindingAssist.autoWalk ? "ON" : "OFF")));
+            button.setMessage(autoWalkLabel());
         }).bounds(left + 12, top + 120, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(playerEspLabel(), button -> {
             EntityEsp.playersEnabled = !EntityEsp.playersEnabled;
             button.setMessage(playerEspLabel());
-        }).bounds(left + 12, top + 168, 276, 20).build());
+        }).bounds(left + 12, top + 144, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(mobEspLabel(), button -> {
             EntityEsp.mobsEnabled = !EntityEsp.mobsEnabled;
             button.setMessage(mobEspLabel());
-        }).bounds(left + 12, top + 336, 276, 20).build());
+        }).bounds(left + 12, top + 168, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Set waypoint at my position"), button -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) MarcoState.waypoint = client.player.blockPosition();
-        }).bounds(left + 12, top + 312, 276, 20).build());
+        }).bounds(left + 12, top + 192, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Clear waypoint"), button -> {
             MarcoState.waypoint = null;
-        }).bounds(left + 12, top + 336, 276, 20).build());
+        }).bounds(left + 12, top + 216, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Load first .litematic from /schematics"), button -> {
             MarcoState.loadFirstSchematic();
-        }).bounds(left + 12, top + 312, 276, 20).build());
+        }).bounds(left + 12, top + 240, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("START BUILDING HERE"), button -> {
             SchematicBuilder.start(Minecraft.getInstance());
-        }).bounds(left + 12, top + 336, 276, 20).build());
+        }).bounds(left + 12, top + 264, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("PAUSE BUILD"), button -> {
             SchematicBuilder.stop();
-        }).bounds(left + 12, top + 312, 276, 20).build());
+        }).bounds(left + 12, top + 288, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
-                .bounds(left + 12, top + 336, 276, 20).build());
+                .bounds(left + 12, top + 312, 276, 20).build());
     }
 
     private static Component toolManagerLabel() {
@@ -82,6 +82,10 @@ public final class MarcoScreen extends Screen {
 
     private static Component pathfindingLabel() {
         return Component.literal("Waypoint Pathfinding: " + (PathfindingAssist.enabled ? "ON" : "OFF"));
+    }
+
+    private static Component autoWalkLabel() {
+        return Component.literal("Auto-walk: " + (PathfindingAssist.autoWalk ? "ON" : "OFF"));
     }
 
     private static Component playerEspLabel() {
