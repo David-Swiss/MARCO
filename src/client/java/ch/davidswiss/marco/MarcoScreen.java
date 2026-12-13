@@ -18,7 +18,7 @@ public final class MarcoScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 162;
+        int top = this.height / 2 - 186;
 
         this.addRenderableWidget(Button.builder(coordinatesLabel(), button -> {
             MarcoState.coordinatesHudEnabled = !MarcoState.coordinatesHudEnabled;
@@ -35,39 +35,45 @@ public final class MarcoScreen extends Screen {
             button.setMessage(pathfindingLabel());
         }).bounds(left + 12, top + 96, 276, 20).build());
 
+        this.addRenderableWidget(Button.builder(Component.literal("Auto-walk: " + (PathfindingAssist.autoWalk ? "ON" : "OFF")), button -> {
+            PathfindingAssist.autoWalk = !PathfindingAssist.autoWalk;
+            if (!PathfindingAssist.autoWalk) PathfindingAssist.clearAutomationTarget();
+            button.setMessage(Component.literal("Auto-walk: " + (PathfindingAssist.autoWalk ? "ON" : "OFF")));
+        }).bounds(left + 12, top + 120, 276, 20).build());
+
         this.addRenderableWidget(Button.builder(playerEspLabel(), button -> {
             EntityEsp.playersEnabled = !EntityEsp.playersEnabled;
             button.setMessage(playerEspLabel());
-        }).bounds(left + 12, top + 120, 276, 20).build());
+        }).bounds(left + 12, top + 168, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(mobEspLabel(), button -> {
             EntityEsp.mobsEnabled = !EntityEsp.mobsEnabled;
             button.setMessage(mobEspLabel());
-        }).bounds(left + 12, top + 144, 276, 20).build());
+        }).bounds(left + 12, top + 336, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Set waypoint at my position"), button -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) MarcoState.waypoint = client.player.blockPosition();
-        }).bounds(left + 12, top + 168, 276, 20).build());
+        }).bounds(left + 12, top + 312, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Clear waypoint"), button -> {
             MarcoState.waypoint = null;
-        }).bounds(left + 12, top + 192, 276, 20).build());
+        }).bounds(left + 12, top + 336, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Load first .litematic from /schematics"), button -> {
             MarcoState.loadFirstSchematic();
-        }).bounds(left + 12, top + 216, 276, 20).build());
+        }).bounds(left + 12, top + 312, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("START BUILDING HERE"), button -> {
             SchematicBuilder.start(Minecraft.getInstance());
-        }).bounds(left + 12, top + 240, 276, 20).build());
+        }).bounds(left + 12, top + 336, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("PAUSE BUILD"), button -> {
             SchematicBuilder.stop();
-        }).bounds(left + 12, top + 264, 276, 20).build());
+        }).bounds(left + 12, top + 312, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
-                .bounds(left + 12, top + 288, 276, 20).build());
+                .bounds(left + 12, top + 336, 276, 20).build());
     }
 
     private static Component toolManagerLabel() {
@@ -94,8 +100,8 @@ public final class MarcoScreen extends Screen {
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractBackground(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 150;
-        int top = this.height / 2 - 150;
-        graphics.fill(left, top, left + 300, top + 320, PANEL);
+        int top = this.height / 2 - 174;
+        graphics.fill(left, top, left + 300, top + 350, PANEL);
         graphics.fill(left, top, left + 300, top + 3, GREEN);
     }
 
@@ -103,11 +109,11 @@ public final class MarcoScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 138;
-        int top = this.height / 2 - 150;
+        int top = this.height / 2 - 174;
         graphics.text(this.font, "MARCO CLIENT", left, top, GREEN, true);
         graphics.text(this.font, "Fabric 26.3  |  Right Shift", left, top + 16, MUTED, false);
         graphics.fill(left, top + 32, left + 276, top + 33, 0xFF39434D);
-        graphics.text(this.font, SchematicBuilder.status(), left, top + 312, MUTED, false);
+        graphics.text(this.font, SchematicBuilder.status(), left, top + 342, MUTED, false);
     }
 
     @Override
