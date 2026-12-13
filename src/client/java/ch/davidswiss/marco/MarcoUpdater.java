@@ -35,7 +35,14 @@ public final class MarcoUpdater {
             return;
         }
 
-        Thread thread = new Thread(MarcoUpdater::checkAndStage, "MARCO-update-check");
+        status = "Checking GitHub for updates...";
+        Thread thread = new Thread(() -> {
+            try {
+                checkAndStage();
+            } finally {
+                CHECK_STARTED.set(false);
+            }
+        }, "MARCO-update-check");
         thread.setDaemon(true);
         thread.start();
     }
@@ -88,7 +95,7 @@ public final class MarcoUpdater {
                 throw new IOException("Unexpected release download host");
             }
 
-            status = "MARCO " + latestVersion + " found. Downloading...";
+            status = "Update " + latestVersion + " found. Downloading MARCO.jar...";
             HttpRequest download = HttpRequest.newBuilder(assetUri)
                     .timeout(Duration.ofMinutes(3))
                     .header("User-Agent", "MARCO-Minecraft-Client")
@@ -96,6 +103,7 @@ public final class MarcoUpdater {
             HttpResponse<byte[]> file = http.send(download, HttpResponse.BodyHandlers.ofByteArray());
             if (file.statusCode() != 200) throw new IOException("Download failed: HTTP " + file.statusCode());
 
+            status = "Download complete. Verifying JAR and SHA-256...";
             Path currentJar = Path.of(MarcoUpdater.class.getProtectionDomain().getCodeSource()
                     .getLocation().toURI()).toAbsolutePath();
             if (!Files.isRegularFile(currentJar) || !currentJar.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")) {
@@ -117,14 +125,17 @@ public final class MarcoUpdater {
 
             String expectedDigest = selected.has("digest") && !selected.get("digest").isJsonNull()
                     ? selected.get("digest").getAsString() : "";
-            if (expectedDigest.startsWith("sha256:")) {
-                String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file.body()));
-                if (!actual.equalsIgnoreCase(expectedDigest.substring("sha256:".length()))) {
-                    Files.deleteIfExists(stagedJar);
-                    throw new IOException("SHA-256 verification failed");
-                }
+            if (!expectedDigest.startsWith("sha256:")) {
+                Files.deleteIfExists(stagedJar);
+                throw new IOException("Release asset has no SHA-256 digest; refusing an unverified update");
+            }
+            String actual = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(file.body()));
+            if (!actual.equalsIgnoreCase(expectedDigest.substring("sha256:".length()))) {
+                Files.deleteIfExists(stagedJar);
+                throw new IOException("SHA-256 verification failed");
             }
 
+            status = "MARCO " + latestVersion + " verified. Preparing installation...";
             Path script = FabricLoader.getInstance().getConfigDir().resolve("marco-install-update.ps1");
             String ps = """
                     param([int]$GamePid, [string]$Staged, [string]$Target)
@@ -148,7 +159,7 @@ public final class MarcoUpdater {
                     Long.toString(ProcessHandle.current().pid()), stagedJar.toString(), currentJar.toString())
                     .start();
 
-            status = "MARCO " + latestVersion + " downloaded. It will install after Minecraft closes.";
+            status = "Ready: MARCO " + latestVersion + " will install after Minecraft closes.";
 
         } catch (Exception error) {
             status = "Update check failed: " + error.getMessage();
