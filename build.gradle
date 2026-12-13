@@ -1,5 +1,6 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'com.modrinth.minotaur' version '2.10.0'
 }
 
 version = project.mod_version
@@ -35,4 +36,20 @@ java {
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
     withSourcesJar()
+}
+
+
+modrinth {
+    token = providers.environmentVariable("MODRINTH_TOKEN").getOrElse("")
+    projectId = providers.environmentVariable("MODRINTH_PROJECT_ID").getOrElse("marco-project-id-required")
+    versionNumber = project.mod_version
+    versionName = "MARCO ${project.mod_version} for Minecraft ${project.minecraft_version}"
+    versionType = "release"
+    uploadFile = remapJar
+    gameVersions = [project.minecraft_version]
+    loaders = ["fabric"]
+    changelog = "MARCO ${project.mod_version} release for Minecraft ${project.minecraft_version}."
+    dependencies {
+        required.project "P7dR8mSH"
+    }
 }
