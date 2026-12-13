@@ -71,17 +71,17 @@ public final class PathfindingAssist {
     }
 
     private static boolean hasManualMovementInput(Minecraft client) {
-        return isPhysicallyDown(client, client.options.keyUp)
-                || isPhysicallyDown(client, client.options.keyDown)
-                || isPhysicallyDown(client, client.options.keyLeft)
-                || isPhysicallyDown(client, client.options.keyRight)
-                || isPhysicallyDown(client, client.options.keyJump)
-                || isPhysicallyDown(client, client.options.keySprint);
+        return isPhysicallyDown(client.options.keyUp)
+                || isPhysicallyDown(client.options.keyDown)
+                || isPhysicallyDown(client.options.keyLeft)
+                || isPhysicallyDown(client.options.keyRight)
+                || isPhysicallyDown(client.options.keyJump)
+                || isPhysicallyDown(client.options.keySprint);
     }
 
-    private static boolean isPhysicallyDown(Minecraft client, net.minecraft.client.KeyMapping mapping) {
-        int code = mapping.getKey().getValue();
-        return code >= 0 && InputConstants.isKeyDown(client.getWindow().getWindow(), code);
+    private static boolean isPhysicallyDown(net.minecraft.client.KeyMapping mapping) {
+        int code = mapping.getDefaultKey().getValue();
+        return code >= 0 && InputConstants.isKeyDown(code);
     }
 
     private static void followRoute(Minecraft client) {
