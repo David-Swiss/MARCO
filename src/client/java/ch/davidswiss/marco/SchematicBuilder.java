@@ -59,7 +59,7 @@ public final class SchematicBuilder {
     public static void tick(Minecraft client) {
         if (!running || blueprint == null || client.player == null || client.level == null || client.gameMode == null)
             return;
-        if (client.screen != null) { PathfindingAssist.clearAutomationTarget(); return; }
+        if (client.gui.screen() != null) { PathfindingAssist.clearAutomationTarget(); return; }
         if (tickDelay-- > 0) return;
         tickDelay = 2;
 
