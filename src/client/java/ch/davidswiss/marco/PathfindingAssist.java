@@ -12,33 +12,94 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Finds a safe, flat walking route through blocks currently loaded by the client.
- * It is a route planner only; movement remains under the player's control.
- */
+/** Safe flat-route planner with opt-in walking using ordinary client movement input. */
 public final class PathfindingAssist {
     private PathfindingAssist() {}
 
     public static boolean enabled = true;
+    public static boolean autoWalk = false;
     private static List<BlockPos> route = List.of();
     private static String status = "Set a waypoint to calculate a route";
     private static int refreshTicks;
+    private static BlockPos automationTarget;
+
+    public static void setAutomationTarget(BlockPos target) {
+        automationTarget = target;
+        enabled = true;
+        autoWalk = true;
+        refreshTicks = 0;
+    }
+
+    public static void clearAutomationTarget() {
+        automationTarget = null;
+        stopWalking(Minecraft.getInstance());
+    }
 
     public static void tick(Minecraft client) {
-        if (!enabled || client.player == null || client.level == null || MarcoState.waypoint == null) {
+        if (!enabled || client.player == null || client.level == null || client.screen != null) {
             route = List.of();
+            stopWalking(client);
             status = enabled ? "Set a waypoint to calculate a route" : "Pathfinding OFF";
             return;
         }
-        if (refreshTicks-- > 0) return;
-        refreshTicks = 10;
-        calculate(client.level, client.player.blockPosition(), MarcoState.waypoint);
+        BlockPos target = automationTarget != null ? automationTarget : MarcoState.waypoint;
+        if (target == null) {
+            route = List.of();
+            stopWalking(client);
+            status = "Set a waypoint to calculate a route";
+            return;
+        }
+        if (refreshTicks-- > 0) {
+            if (autoWalk) followRoute(client);
+            return;
+        }
+        refreshTicks = 5;
+        calculate(client.level, client.player.blockPosition(), target);
+        if (autoWalk) followRoute(client);
+        else stopWalking(client);
+    }
+
+    private static void followRoute(Minecraft client) {
+        if (client.player == null || client.options == null) return;
+        if (route.isEmpty()) {
+            stopWalking(client);
+            if (automationTarget != null) {
+                automationTarget = null;
+                autoWalk = false;
+                status = "Automation destination reached";
+            }
+            return;
+        }
+        BlockPos next = route.getFirst();
+        double dx = next.getX() + 0.5 - client.player.getX();
+        double dz = next.getZ() + 0.5 - client.player.getZ();
+        double distance = Math.sqrt(dx * dx + dz * dz);
+        if (distance < 0.22) {
+            stopWalking(client);
+            refreshTicks = 0;
+            return;
+        }
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        client.player.setYRot(yaw);
+        client.options.keyUp.setDown(true);
+        client.options.keyDown.setDown(false);
+        client.options.keyLeft.setDown(false);
+        client.options.keyRight.setDown(false);
+        client.options.keyJump.setDown(false);
+    }
+
+    private static void stopWalking(Minecraft client) {
+        if (client == null || client.options == null) return;
+        client.options.keyUp.setDown(false);
+        client.options.keyDown.setDown(false);
+        client.options.keyLeft.setDown(false);
+        client.options.keyRight.setDown(false);
     }
 
     private static void calculate(Level level, BlockPos start, BlockPos target) {
         if (start.getY() != target.getY()) {
             route = List.of();
-            status = "Route planner: waypoint must be at the same height";
+            status = "Route planner: target must be at the same height";
             return;
         }
 
@@ -53,10 +114,7 @@ public final class PathfindingAssist {
 
         while (!queue.isEmpty() && visited.size() <= 4096) {
             BlockPos current = queue.removeFirst();
-            if (current.equals(target)) {
-                found = true;
-                break;
-            }
+            if (current.equals(target)) { found = true; break; }
             for (int[] direction : directions) {
                 BlockPos next = current.offset(direction[0], 0, direction[1]);
                 if (Math.abs(next.getX() - start.getX()) > 32
@@ -79,11 +137,7 @@ public final class PathfindingAssist {
         while (!cursor.equals(start)) {
             reversed.add(cursor);
             cursor = previous.get(cursor);
-            if (cursor == null) {
-                route = List.of();
-                status = "Route calculation failed";
-                return;
-            }
+            if (cursor == null) { route = List.of(); status = "Route calculation failed"; return; }
         }
         java.util.Collections.reverse(reversed);
         route = List.copyOf(reversed);
