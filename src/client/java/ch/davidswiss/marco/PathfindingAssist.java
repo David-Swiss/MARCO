@@ -1,0 +1,111 @@
+package ch.davidswiss.marco;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Finds a safe, flat walking route through blocks currently loaded by the client.
+ * It is a route planner only; movement remains under the player's control.
+ */
+public final class PathfindingAssist {
+    private PathfindingAssist() {}
+
+    public static boolean enabled = true;
+    private static List<BlockPos> route = List.of();
+    private static String status = "Set a waypoint to calculate a route";
+    private static int refreshTicks;
+
+    public static void tick(Minecraft client) {
+        if (!enabled || client.player == null || client.level == null || MarcoState.waypoint == null) {
+            route = List.of();
+            status = enabled ? "Set a waypoint to calculate a route" : "Pathfinding OFF";
+            return;
+        }
+        if (refreshTicks-- > 0) return;
+        refreshTicks = 10;
+        calculate(client.level, client.player.blockPosition(), MarcoState.waypoint);
+    }
+
+    private static void calculate(Level level, BlockPos start, BlockPos target) {
+        if (start.getY() != target.getY()) {
+            route = List.of();
+            status = "Route planner: waypoint must be at the same height";
+            return;
+        }
+
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        Map<BlockPos, BlockPos> previous = new HashMap<>();
+        Set<BlockPos> visited = new HashSet<>();
+        queue.add(start);
+        visited.add(start);
+
+        int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+        boolean found = false;
+
+        while (!queue.isEmpty() && visited.size() <= 4096) {
+            BlockPos current = queue.removeFirst();
+            if (current.equals(target)) {
+                found = true;
+                break;
+            }
+            for (int[] direction : directions) {
+                BlockPos next = current.offset(direction[0], 0, direction[1]);
+                if (Math.abs(next.getX() - start.getX()) > 32
+                        || Math.abs(next.getZ() - start.getZ()) > 32
+                        || visited.contains(next) || !walkable(level, next)) continue;
+                visited.add(next);
+                previous.put(next, current);
+                queue.addLast(next);
+            }
+        }
+
+        if (!found) {
+            route = List.of();
+            status = "No flat safe route found in loaded area";
+            return;
+        }
+
+        List<BlockPos> reversed = new ArrayList<>();
+        BlockPos cursor = target;
+        while (!cursor.equals(start)) {
+            reversed.add(cursor);
+            cursor = previous.get(cursor);
+            if (cursor == null) {
+                route = List.of();
+                status = "Route calculation failed";
+                return;
+            }
+        }
+        java.util.Collections.reverse(reversed);
+        route = List.copyOf(reversed);
+        status = route.isEmpty() ? "Waypoint reached" : "Route: " + route.size() + " steps";
+    }
+
+    private static boolean walkable(Level level, BlockPos feet) {
+        BlockPos head = feet.above();
+        BlockPos floor = feet.below();
+        return level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
+                && level.getBlockState(head).getCollisionShape(level, head).isEmpty()
+                && !level.getBlockState(floor).getCollisionShape(level, floor).isEmpty()
+                && level.getFluidState(feet).isEmpty()
+                && level.getFluidState(head).isEmpty();
+    }
+
+    public static String status() {
+        if (!enabled) return "Pathfinding OFF";
+        if (!route.isEmpty()) {
+            BlockPos next = route.getFirst();
+            return status + " | Next: " + next.getX() + " " + next.getY() + " " + next.getZ();
+        }
+        return status;
+    }
+}
