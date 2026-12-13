@@ -121,11 +121,11 @@ public final class PathfindingAssist {
     private static void stopWalking(Minecraft client) {
         if (client == null || client.options == null) return;
         if (controllingForward) {
-            if (!isPhysicallyDown(client, client.options.keyUp)) client.options.keyUp.setDown(false);
+            if (!isPhysicallyDown(client.options.keyUp)) client.options.keyUp.setDown(false);
             controllingForward = false;
         }
         if (controllingJump) {
-            if (!isPhysicallyDown(client, client.options.keyJump)) client.options.keyJump.setDown(false);
+            if (!isPhysicallyDown(client.options.keyJump)) client.options.keyJump.setDown(false);
             controllingJump = false;
         }
     }
