@@ -28,6 +28,7 @@ public final class MarcoClient implements ClientModInitializer {
             SchematicBuilder.tick(client);
             SmartToolManager.tick(client);
             EntityEsp.tick(client);
+            PathfindingAssist.tick(client);
             while (openMenu.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.gui.setScreen(new MarcoScreen());
@@ -64,6 +65,7 @@ public final class MarcoClient implements ClientModInitializer {
             String marker = String.format(java.util.Locale.ROOT, "WAYPOINT  %d %d %d  |  %.1f m",
                     waypoint.getX(), waypoint.getY(), waypoint.getZ(), blocks);
             graphics.text(client.font, marker, 8, 22, 0xFFFFFFFF, true);
+            graphics.text(client.font, PathfindingAssist.status(), 8, 36, 0xFF62FF75, true);
         }
     }
 }
