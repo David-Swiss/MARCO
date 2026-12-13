@@ -24,7 +24,7 @@ public final class EntityEsp {
 
     public static void tick(Minecraft client) {
         if (client.level == null || client.player == null) {
-            clear();
+            clearHighlights();
             return;
         }
 
@@ -48,7 +48,7 @@ public final class EntityEsp {
         highlighted.addAll(current);
     }
 
-    private static void clear() {
+    public static void clearHighlights() {
         for (Entity entity : highlighted) entity.setGlowingTag(false);
         highlighted.clear();
     }
