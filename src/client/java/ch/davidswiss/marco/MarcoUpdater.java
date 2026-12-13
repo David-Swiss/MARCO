@@ -20,7 +20,7 @@ import java.util.jar.JarFile;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class MarcoUpdater {
-    private static final String MODRINTH_PROJECT = "BagelClient";
+    private static final String MODRINTH_PROJECT = "RMz1NTaS";
     private static final String MODRINTH_VERSIONS_API =
             "https://api.modrinth.com/v2/project/" + MODRINTH_PROJECT + "/version";
     private static final String MINECRAFT_VERSION = "26.3";
@@ -62,12 +62,12 @@ public final class MarcoUpdater {
 
             HttpRequest request = HttpRequest.newBuilder(URI.create(MODRINTH_VERSIONS_API))
                     .timeout(Duration.ofSeconds(20))
-                    .header("User-Agent", "David-Swiss/BagelClient/1.2")
+                    .header("User-Agent", "David-Swiss/BagelClient/1.4")
                     .header("Accept", "application/json")
                     .GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() == 404) {
-                throw new IOException("Modrinth project '" + MODRINTH_PROJECT + "' was not found. Check the project slug.");
+                throw new IOException("Modrinth project '" + MODRINTH_PROJECT + "' was not found. Check the project ID or publication status.");
             }
             if (response.statusCode() != 200) {
                 throw new IOException("Modrinth returned HTTP " + response.statusCode());
