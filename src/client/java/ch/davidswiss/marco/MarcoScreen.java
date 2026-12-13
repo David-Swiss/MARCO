@@ -72,7 +72,7 @@ public final class MarcoScreen extends Screen {
             MarcoConfig.save();
         }, EntityEsp.mobsEnabled);
 
-        addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
+        addAction(contentLeft, top + 244, 174, "Navigate to waypoint", b -> {\n            if (MarcoState.waypoint != null && MarcoState.clientEnabled) {\n                PathfindingAssist.setAutomationTarget(MarcoState.waypoint);\n            }\n        });\n        addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 MarcoState.waypoint = client.player.blockPosition();
