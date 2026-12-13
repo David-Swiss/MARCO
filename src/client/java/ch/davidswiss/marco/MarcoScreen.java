@@ -78,6 +78,9 @@ public final class MarcoScreen extends Screen {
                 PathfindingAssist.setAutomationTarget(MarcoState.waypoint);
             }
         });
+        addAction(col2, top + 244, 174, "Check for updates", b -> {
+            if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
+        });
         addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
@@ -169,9 +172,8 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "MODULES", contentLeft, top + 80, ACCENT, true);
         graphics.text(this.font, "Click a module to toggle it", contentLeft, top + 369, MUTED, false);
         graphics.text(this.font, SchematicBuilder.status(), contentLeft + 185, top + 369, MUTED, false);
-        if (MarcoState.autoUpdateEnabled) {
-            graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 258, MUTED, false);
-        }
+        graphics.text(this.font, "UPDATER  " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF"), contentLeft, top + 258, ACCENT, true);
+        graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 271, MUTED, false);
         if (SellPlanner.previewEnabled) {
             graphics.text(this.font, SellPlanner.status(), contentLeft, top + 274, MUTED, false);
         }
