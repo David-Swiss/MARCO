@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "marco",
+  "version": "${version}",
+  "name": "MARCO Client",
+  "description": "A lightweight modular Minecraft client-side utility menu.",
+  "authors": ["David-Swiss"],
+  "license": "All-Rights-Reserved",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ch.davidswiss.marco.MarcoClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": ">=0.169.0+26.3"
+  }
+}
