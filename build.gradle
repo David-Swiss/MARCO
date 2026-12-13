@@ -42,14 +42,14 @@ modrinth {
     token = providers.environmentVariable("MODRINTH_TOKEN").getOrElse("")
     projectId = providers.environmentVariable("MODRINTH_PROJECT_ID").getOrElse("marco-project-id-required")
     versionNumber = project.mod_version
-    versionName = "MARCO ${project.mod_version} for Minecraft ${project.minecraft_version}"
+    versionName = "BagelClient ${project.mod_version} for Minecraft ${project.minecraft_version}"
     versionType = "release"
     // Resolve the remapped JAR by its configured archive name without eagerly
     // looking up Loom's remapJar task during project configuration.
     uploadFile = layout.buildDirectory.file("libs/${project.archives_base_name}-${project.version}.jar").get().asFile
     gameVersions = [project.minecraft_version]
     loaders = ["fabric"]
-    changelog = "MARCO ${project.mod_version} release for Minecraft ${project.minecraft_version}."
+    changelog = "BagelClient ${project.mod_version} release for Minecraft ${project.minecraft_version}."
     dependencies {
         required.project "P7dR8mSH"
     }
