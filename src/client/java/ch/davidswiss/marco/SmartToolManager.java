@@ -5,19 +5,20 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 /**
- * Selects the best tool already present in the hotbar for the block
- * currently targeted by the player. It uses ordinary client controls
- * and never mines or attacks by itself.
+ * Selects the best tool from the hotbar only while the player is actively
+ * mining a targeted block. It never attacks or mines automatically.
  */
 public final class SmartToolManager {
     private SmartToolManager() {}
 
     public static boolean enabled = true;
-    private static int lastSlot = -1;
-    private static int cooldown = 0;
+    private static int cooldown;
 
     public static void tick(Minecraft client) {
-        if (!enabled || client.player == null || client.level == null) return;
+        // Critical: never alter the selected slot while any inventory/menu is open.
+        if (!enabled || client.player == null || client.level == null
+                || client.gui.screen() != null || client.player.isUsingItem()) return;
+
         if (cooldown > 0) {
             cooldown--;
             return;
@@ -33,6 +34,7 @@ public final class SmartToolManager {
         int bestSlot = current;
         float bestSpeed = currentSpeed;
 
+        // Compare only hotbar stacks; keep the current slot on ties.
         for (int slot = 0; slot < 9; slot++) {
             var stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;
@@ -45,12 +47,7 @@ public final class SmartToolManager {
 
         if (bestSlot != current) {
             inventory.setSelectedSlot(bestSlot);
-            lastSlot = bestSlot;
             cooldown = 5;
         }
-    }
-
-    public static int selectedSlot() {
-        return lastSlot;
     }
 }
