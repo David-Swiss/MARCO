@@ -20,14 +20,18 @@ public final class MarcoState {
                 if (file.isEmpty()) {
                     schematicStatus = "Put a .litematic file in " + folder;
                     schematicSummary = null;
+                    SchematicBuilder.setBlueprint(null);
                     return;
                 }
-                schematicSummary = SchematicFile.readLitematic(file.get());
+                var blueprint = SchematicFile.readBlueprint(file.get());
+                schematicSummary = blueprint.summary();
+                SchematicBuilder.setBlueprint(blueprint);
                 schematicStatus = "Loaded: " + file.get().getFileName();
             }
         } catch (Exception exception) {
             schematicSummary = null;
             schematicStatus = "Load error: " + exception.getMessage();
+            SchematicBuilder.setBlueprint(null);
         }
     }
 }
