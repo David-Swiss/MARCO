@@ -72,7 +72,12 @@ public final class MarcoScreen extends Screen {
             MarcoConfig.save();
         }, EntityEsp.mobsEnabled);
 
-        addAction(contentLeft, top + 244, 174, "Navigate to waypoint", b -> {\n            if (MarcoState.waypoint != null && MarcoState.clientEnabled) {\n                PathfindingAssist.setAutomationTarget(MarcoState.waypoint);\n            }\n        });\n        addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
+        addAction(contentLeft, top + 244, 174, "Navigate to waypoint", b -> {
+            if (MarcoState.waypoint != null && MarcoState.clientEnabled) {
+                PathfindingAssist.setAutomationTarget(MarcoState.waypoint);
+            }
+        });
+        addAction(contentLeft, top + 275, 174, "Set waypoint", b -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) {
                 MarcoState.waypoint = client.player.blockPosition();
@@ -127,7 +132,9 @@ public final class MarcoScreen extends Screen {
         graphics.fill(left, top, right, bottom, PANEL);
         graphics.fill(left, top, left + 116, bottom, SIDEBAR);
         graphics.fill(left, top, right, top + 3, ACCENT);
-        graphics.fill(left + 116, top + 16, left + 117, bottom - 16, LINE);\n        drawCard(graphics, contentLeft, top + 45, 174, 31, MarcoState.clientEnabled);\n        drawCard(graphics, contentLeft + 184, top + 45, 174, 31, MarcoState.autoUpdateEnabled);
+        graphics.fill(left + 116, top + 16, left + 117, bottom - 16, LINE);
+        drawCard(graphics, contentLeft, top + 45, 174, 31, MarcoState.clientEnabled);
+        drawCard(graphics, contentLeft + 184, top + 45, 174, 31, MarcoState.autoUpdateEnabled);
 
         drawCard(graphics, contentLeft, top + 80, 174, 43, MarcoState.coordinatesHudEnabled);
         drawCard(graphics, contentLeft + 184, top + 80, 174, 43, SmartToolManager.enabled);
