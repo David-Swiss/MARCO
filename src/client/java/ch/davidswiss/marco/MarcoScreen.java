@@ -28,31 +28,31 @@ public final class MarcoScreen extends Screen {
         this.addRenderableWidget(Button.builder(toolManagerLabel(), button -> {
             SmartToolManager.enabled = !SmartToolManager.enabled;
             button.setMessage(toolManagerLabel());
-        }).bounds(left + 12, top + 240, 276, 20).build());
+        }).bounds(left + 12, top + 84, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Set waypoint at my position"), button -> {
             Minecraft client = Minecraft.getInstance();
             if (client.player != null) MarcoState.waypoint = client.player.blockPosition();
-        }).bounds(left + 12, top + 84, 276, 20).build());
+        }).bounds(left + 12, top + 110, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Clear waypoint"), button -> {
             MarcoState.waypoint = null;
-        }).bounds(left + 12, top + 110, 276, 20).build());
+        }).bounds(left + 12, top + 136, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Load first .litematic from /schematics"), button -> {
             MarcoState.loadFirstSchematic();
-        }).bounds(left + 12, top + 136, 276, 20).build());
+        }).bounds(left + 12, top + 162, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("START BUILDING HERE"), button -> {
             SchematicBuilder.start(Minecraft.getInstance());
-        }).bounds(left + 12, top + 162, 276, 20).build());
+        }).bounds(left + 12, top + 188, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("PAUSE BUILD"), button -> {
             SchematicBuilder.stop();
-        }).bounds(left + 12, top + 188, 276, 20).build());
+        }).bounds(left + 12, top + 214, 276, 20).build());
 
         this.addRenderableWidget(Button.builder(Component.literal("Close"), button -> this.onClose())
-                .bounds(left + 12, top + 214, 276, 20).build());
+                .bounds(left + 12, top + 240, 276, 20).build());
     }
 
     private static Component toolManagerLabel() {
@@ -76,18 +76,18 @@ public final class MarcoScreen extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
         int left = this.width / 2 - 138;
-        int top = this.height / 2 - 116;
+        int top = this.height / 2 - 129;
         graphics.text(this.font, "MARCO CLIENT", left, top, GREEN, true);
         graphics.text(this.font, "Fabric 26.3  |  Right Shift", left, top + 18, MUTED, false);
         graphics.fill(left, top + 36, left + 276, top + 37, 0xFF39434D);
 
         if (MarcoState.schematicSummary != null) {
             var summary = MarcoState.schematicSummary;
-            graphics.text(this.font, summary.name() + " | " + summary.blocks() + " blocks", left, top + 104, GREEN, false);
+            graphics.text(this.font, summary.name() + " | " + summary.blocks() + " blocks", left, top + 202, GREEN, false);
         }
-        graphics.text(this.font, SchematicBuilder.status(), left, top + 120, MUTED, false);
+        graphics.text(this.font, SchematicBuilder.status(), left, top + 218, MUTED, false);
         graphics.text(this.font, "Placed: " + SchematicBuilder.placed() + " / " + SchematicBuilder.total(),
-                left, top + 132, MUTED, false);
+                left, top + 230, MUTED, false);
     }
 
     @Override
