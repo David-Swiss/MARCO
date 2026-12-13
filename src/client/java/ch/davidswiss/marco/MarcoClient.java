@@ -21,7 +21,7 @@ public final class MarcoClient implements ClientModInitializer {
         );
         openMenu = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.marco.open_menu",
-                InputConstants.KEY_RSHIFT,
+                InputConstants.KEY_RCONTROL,
                 category
         ));
 
