@@ -37,14 +37,14 @@ public final class MarcoUpdater {
             return;
         }
 
-        status = "Checking Modrinth for MARCO updates...";
+        status = "Checking Modrinth for BagelClient updates...";
         Thread thread = new Thread(() -> {
             try {
                 checkAndStage();
             } finally {
                 CHECK_STARTED.set(false);
             }
-        }, "MARCO-modrinth-update-check");
+        }, "BagelClient-modrinth-update-check");
         thread.setDaemon(true);
         thread.start();
     }
@@ -62,7 +62,7 @@ public final class MarcoUpdater {
 
             HttpRequest request = HttpRequest.newBuilder(URI.create(MODRINTH_VERSIONS_API))
                     .timeout(Duration.ofSeconds(20))
-                    .header("User-Agent", "David-Swiss/MARCO/1.2")
+                    .header("User-Agent", "David-Swiss/BagelClient/1.2")
                     .header("Accept", "application/json")
                     .GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -94,7 +94,7 @@ public final class MarcoUpdater {
 
             String latestVersion = latest.get("version_number").getAsString();
             if (compareVersions(latestVersion, currentVersion) <= 0) {
-                status = "MARCO is up to date (" + currentVersion + ").";
+                status = "BagelClient is up to date (" + currentVersion + ").";
                 return;
             }
 
@@ -117,10 +117,10 @@ public final class MarcoUpdater {
                 throw new IOException("Unexpected Modrinth download host.");
             }
 
-            status = "MARCO " + latestVersion + " found on Modrinth. Downloading...";
+            status = "BagelClient " + latestVersion + " found on Modrinth. Downloading...";
             HttpRequest download = HttpRequest.newBuilder(assetUri)
                     .timeout(Duration.ofMinutes(3))
-                    .header("User-Agent", "David-Swiss/MARCO/1.2")
+                    .header("User-Agent", "David-Swiss/BagelClient/1.2")
                     .GET().build();
             HttpResponse<byte[]> file = http.send(download, HttpResponse.BodyHandlers.ofByteArray());
             if (file.statusCode() != 200) {
@@ -131,7 +131,7 @@ public final class MarcoUpdater {
                     .getLocation().toURI()).toAbsolutePath();
             if (!Files.isRegularFile(currentJar)
                     || !currentJar.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".jar")) {
-                throw new IOException("Could not locate the installed MARCO JAR.");
+                throw new IOException("Could not locate the installed BagelClient JAR.");
             }
 
             String expectedSha512 = selected.getAsJsonObject("hashes").get("sha512").getAsString();
@@ -143,7 +143,7 @@ public final class MarcoUpdater {
 
             Path staging = currentJar.getParent().resolve(".marco-update");
             Files.createDirectories(staging);
-            Path stagedJar = staging.resolve("MARCO-" + latestVersion + ".jar");
+            Path stagedJar = staging.resolve("BagelClient-" + latestVersion + ".jar");
             Files.write(stagedJar, file.body());
 
             try (JarFile ignored = new JarFile(stagedJar.toFile())) {
@@ -153,7 +153,7 @@ public final class MarcoUpdater {
                 throw new IOException("The downloaded file is not a valid JAR.", invalidJar);
             }
 
-            status = "MARCO " + latestVersion + " verified. It will install after Minecraft closes.";
+            status = "BagelClient " + latestVersion + " verified. It will install after Minecraft closes.";
             Path script = FabricLoader.getInstance().getConfigDir().resolve("marco-install-update.ps1");
             String ps = """
                     param([int]$GamePid, [string]$Staged, [string]$Target)
