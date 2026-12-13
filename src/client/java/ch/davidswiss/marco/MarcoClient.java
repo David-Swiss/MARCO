@@ -58,16 +58,18 @@ public final class MarcoClient implements ClientModInitializer {
 
     private static void extractHud(GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker delta) {
         Minecraft client = Minecraft.getInstance();
-        if (!MarcoState.clientEnabled || !MarcoState.coordinatesHudEnabled || client.player == null || client.gui.hud.isHidden()) {
+        if (!MarcoState.clientEnabled || client.player == null || client.gui.hud.isHidden()) {
             return;
         }
 
         var player = client.player;
-        String coordinates = String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
-                player.getX(), player.getY(), player.getZ());
-        graphics.text(client.font, coordinates, 8, 8, 0xFF62FF75, true);
+        if (MarcoState.coordinatesHudEnabled) {
+            String coordinates = String.format(java.util.Locale.ROOT, "XYZ  %.1f  %.1f  %.1f",
+                    player.getX(), player.getY(), player.getZ());
+            graphics.text(client.font, coordinates, 8, 8, 0xFF70F58A, true);
+        }
 
-        var waypoint = MarcoState.waypoint;
+        var waypoint = MarcoState.coordinatesHudEnabled ? MarcoState.waypoint : null;
         if (waypoint != null) {
             double dx = player.getX() - (waypoint.getX() + 0.5);
             double dy = player.getY() - (waypoint.getY() + 0.5);
