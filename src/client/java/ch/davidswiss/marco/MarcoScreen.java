@@ -7,12 +7,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public final class MarcoScreen extends Screen {
-    private static final int ACCENT = 0xFFFF527F;
-    private static final int ACCENT_SOFT = 0x553F1D2B;
+    private static final int ACCENT = 0xFF70F58A;
+    private static final int ACCENT_SOFT = 0x55305A3A;
     private static final int PANEL = 0xF0101218;
     private static final int SIDEBAR = 0xF0141720;
     private static final int CARD = 0xFF1B202A;
-    private static final int CARD_ACTIVE = 0xFF2A1C27;
+    private static final int CARD_ACTIVE = 0xFF1D3025;
     private static final int MUTED = 0xFF929BA9;
     private static final int TEXT = 0xFFF0F2F6;
     private static final int LINE = 0xFF303744;
@@ -147,7 +147,7 @@ public final class MarcoScreen extends Screen {
     private int pageRowCount() {
         return switch (page) {
             case NAVIGATION -> 8;
-            case VISUALS -> 3;
+            case VISUALS -> 4;
             case UTILITIES -> 3;
         };
     }
@@ -211,7 +211,8 @@ public final class MarcoScreen extends Screen {
     private boolean isRowActive(int row) {
         return switch (page) {
             case NAVIGATION -> row == 0 ? PathfindingAssist.enabled : row == 1 && PathfindingAssist.autoWalk;
-            case VISUALS -> row == 0 ? MarcoState.coordinatesHudEnabled : row == 1 ? EntityEsp.playersEnabled : EntityEsp.mobsEnabled;
+            case VISUALS -> row == 0 ? MarcoState.coordinatesHudEnabled : row == 1 ? EntityEsp.playersEnabled
+                    : row == 2 ? EntityEsp.mobsEnabled : BlockEsp.enabled;
             case UTILITIES -> row == 0 ? SmartToolManager.enabled : row == 1 && SellPlanner.previewEnabled;
         };
     }
@@ -228,12 +229,12 @@ public final class MarcoScreen extends Screen {
         graphics.text(this.font, "BAGELCLIENT", left + 17, top + 18, ACCENT, true);
         graphics.text(this.font, "CLIENT", left + 17, top + 33, MUTED, false);
         graphics.text(this.font, "MODULES", left + 17, top + 70, TEXT, true);
-        graphics.text(this.font, "v1.3  Fabric", left + 17, top + 343, MUTED, false);
+        graphics.text(this.font, "v1.4  Fabric", left + 17, top + 343, MUTED, false);
 
         graphics.text(this.font, "BAGELCLIENT CONTROL", contentLeft, top + 20, TEXT, true);
         graphics.text(this.font, "Master switches", contentLeft, top + 37, MUTED, false);
         graphics.text(this.font, page.name(), contentLeft, top + 87, ACCENT, true);
-        graphics.text(this.font, "Scroll with mouse wheel", contentLeft, top + 357, MUTED, false);
+        graphics.text(this.font, "Clean view  /  client-side modules", contentLeft, top + 357, MUTED, false);
         if (page == Page.UTILITIES) {
             graphics.text(this.font, MarcoUpdater.status(), contentLeft, top + 334, MUTED, false);
             if (SellPlanner.previewEnabled)
