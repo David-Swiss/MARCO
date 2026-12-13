@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 public final class MarcoState {
     private MarcoState() {}
 
+    public static boolean clientEnabled = true;
+    public static boolean autoUpdateEnabled = false;
     public static boolean coordinatesHudEnabled = true;
     public static BlockPos waypoint = null;
     public static SchematicFile.Summary schematicSummary = null;
