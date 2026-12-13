@@ -36,11 +36,15 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
       - name: Publish to Modrinth
-        if: ${{ secrets.MODRINTH_TOKEN != '' && secrets.MODRINTH_PROJECT_ID != '' }}
         env:
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT_ID: ${{ secrets.MODRINTH_PROJECT_ID }}
-        run: gradle modrinth --no-daemon
+        run: |
+          if [ -n "$MODRINTH_TOKEN" ] && [ -n "$MODRINTH_PROJECT_ID" ]; then
+            gradle modrinth --no-daemon
+          else
+            echo "Modrinth credentials are not configured yet; skipping upload."
+          fi
       - name: Check whether this version is already released
         id: release_check
         if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
