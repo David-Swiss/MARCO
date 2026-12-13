@@ -85,7 +85,7 @@ public final class PathfindingAssist {
         client.options.keyDown.setDown(false);
         client.options.keyLeft.setDown(false);
         client.options.keyRight.setDown(false);
-        client.options.keyJump.setDown(false);
+        client.options.keyJump.setDown(next.getY() > client.player.blockPosition().getY());
     }
 
     private static void stopWalking(Minecraft client) {
@@ -94,15 +94,10 @@ public final class PathfindingAssist {
         client.options.keyDown.setDown(false);
         client.options.keyLeft.setDown(false);
         client.options.keyRight.setDown(false);
+        client.options.keyJump.setDown(false);
     }
 
     private static void calculate(Level level, BlockPos start, BlockPos target) {
-        if (start.getY() != target.getY()) {
-            route = List.of();
-            status = "Route planner: target must be at the same height";
-            return;
-        }
-
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
         Map<BlockPos, BlockPos> previous = new HashMap<>();
         Set<BlockPos> visited = new HashSet<>();
@@ -112,23 +107,28 @@ public final class PathfindingAssist {
         int[][] directions = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
         boolean found = false;
 
-        while (!queue.isEmpty() && visited.size() <= 4096) {
+        // Search ordinary walkable steps, including one-block rises and drops.
+        // A rise is followed with a normal jump input; no blocks are broken.
+        while (!queue.isEmpty() && visited.size() <= 8192) {
             BlockPos current = queue.removeFirst();
             if (current.equals(target)) { found = true; break; }
             for (int[] direction : directions) {
-                BlockPos next = current.offset(direction[0], 0, direction[1]);
-                if (Math.abs(next.getX() - start.getX()) > 32
-                        || Math.abs(next.getZ() - start.getZ()) > 32
-                        || visited.contains(next) || !walkable(level, next)) continue;
-                visited.add(next);
-                previous.put(next, current);
-                queue.addLast(next);
+                for (int dy = 1; dy >= -1; dy--) {
+                    BlockPos next = current.offset(direction[0], dy, direction[1]);
+                    if (Math.abs(next.getX() - start.getX()) > 32
+                            || Math.abs(next.getZ() - start.getZ()) > 32
+                            || Math.abs(next.getY() - start.getY()) > 16
+                            || visited.contains(next) || !walkable(level, next)) continue;
+                    visited.add(next);
+                    previous.put(next, current);
+                    queue.addLast(next);
+                }
             }
         }
 
         if (!found) {
             route = List.of();
-            status = "No flat safe route found in loaded area";
+            status = "No safe route found in loaded area (steps up/down supported)";
             return;
         }
 
