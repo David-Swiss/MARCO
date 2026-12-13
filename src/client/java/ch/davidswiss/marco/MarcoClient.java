@@ -27,6 +27,13 @@ public final class MarcoClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             MarcoConfig.tickHotReload();
+            while (openMenu.consumeClick()) {
+                if (client.gui.screen() == null) {
+                    client.gui.setScreen(new MarcoScreen());
+                } else if (client.gui.screen() instanceof MarcoScreen) {
+                    client.gui.setScreen(null);
+                }
+            }
             if (!MarcoState.clientEnabled) {
                 if (SchematicBuilder.isRunning()) SchematicBuilder.stop();
                 PathfindingAssist.autoWalk = false;
@@ -39,13 +46,6 @@ public final class MarcoClient implements ClientModInitializer {
             EntityEsp.tick(client);
             PathfindingAssist.tick(client);
             SellPlanner.refresh(client);
-            while (openMenu.consumeClick()) {
-                if (client.gui.screen() == null) {
-                    client.gui.setScreen(new MarcoScreen());
-                } else if (client.gui.screen() instanceof MarcoScreen) {
-                    client.gui.setScreen(null);
-                }
-            }
         });
 
         HudElementRegistry.addLast(
