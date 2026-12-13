@@ -126,6 +126,11 @@ public final class MarcoScreen extends Screen {
                         EntityEsp.mobsEnabled = !EntityEsp.mobsEnabled;
                         MarcoConfig.save();
                     });
+                    case 3 -> addToggle(x, y, toggle("Visible block ESP", BlockEsp.enabled), () -> {
+                        BlockEsp.enabled = !BlockEsp.enabled;
+                        if (!BlockEsp.enabled) BlockEsp.clear();
+                        MarcoConfig.save();
+                    });
                 }
             }
             case UTILITIES -> {
