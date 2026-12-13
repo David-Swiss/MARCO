@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "marco",
   "version": "${version}",
-  "name": "MARCO Client",
+  "name": "BagelClient",
   "description": "A lightweight modular Minecraft client-side utility menu.",
   "authors": ["David-Swiss"],
   "license": "All-Rights-Reserved",
