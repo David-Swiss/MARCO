@@ -45,6 +45,7 @@ public final class MarcoClient implements ClientModInitializer {
             SchematicBuilder.tick(client);
             SmartToolManager.tick(client);
             EntityEsp.tick(client);
+            BlockEsp.tick(client);
             PathfindingAssist.tick(client);
             SellPlanner.refresh(client);
         });
@@ -77,8 +78,18 @@ public final class MarcoClient implements ClientModInitializer {
             graphics.text(client.font, marker, 8, 22, 0xFFFFFFFF, true);
             graphics.text(client.font, PathfindingAssist.status(), 8, 36, 0xFF62FF75, true);
         }
+        int hudY = waypoint == null ? 22 : 50;
+        if (BlockEsp.enabled) {
+            graphics.text(client.font, "BLOCK ESP (visible only)", 8, hudY, 0xFF70F58A, true);
+            int markerY = hudY + 12;
+            for (String marker : BlockEsp.visibleMarkers()) {
+                graphics.text(client.font, marker, 8, markerY, 0xFFFFFFFF, true);
+                markerY += 11;
+            }
+            hudY = markerY + 2;
+        }
         if (SellPlanner.previewEnabled) {
-            graphics.text(client.font, SellPlanner.status(), 8, 50, 0xFFFFFFFF, true);
+            graphics.text(client.font, SellPlanner.status(), 8, hudY, 0xFFFFFFFF, true);
         }
     }
 }
