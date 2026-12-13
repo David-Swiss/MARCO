@@ -36,7 +36,7 @@ public final class PathfindingAssist {
     }
 
     public static void tick(Minecraft client) {
-        if (!enabled || client.player == null || client.level == null || client.screen != null) {
+        if (!enabled || client.player == null || client.level == null || client.gui.screen() != null) {
             route = List.of();
             stopWalking(client);
             status = enabled ? "Set a waypoint to calculate a route" : "Pathfinding OFF";
