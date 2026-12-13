@@ -35,6 +35,7 @@ public final class MarcoConfig {
             PathfindingAssist.autoWalk = bool(p, "autoWalk", PathfindingAssist.autoWalk);
             EntityEsp.playersEnabled = bool(p, "playerEsp", EntityEsp.playersEnabled);
             EntityEsp.mobsEnabled = bool(p, "mobEsp", EntityEsp.mobsEnabled);
+            BlockEsp.enabled = bool(p, "blockEsp", BlockEsp.enabled);
             if (p.containsKey("waypoint.x") && p.containsKey("waypoint.y") && p.containsKey("waypoint.z")) {
                 MarcoState.waypoint = new BlockPos(
                         Integer.parseInt(p.getProperty("waypoint.x")),
@@ -75,6 +76,7 @@ public final class MarcoConfig {
         p.setProperty("autoWalk", Boolean.toString(PathfindingAssist.autoWalk));
         p.setProperty("playerEsp", Boolean.toString(EntityEsp.playersEnabled));
         p.setProperty("mobEsp", Boolean.toString(EntityEsp.mobsEnabled));
+        p.setProperty("blockEsp", Boolean.toString(BlockEsp.enabled));
         BlockPos waypoint = MarcoState.waypoint;
         if (waypoint != null) {
             p.setProperty("waypoint.x", Integer.toString(waypoint.getX()));
