@@ -25,6 +25,7 @@ public final class MarcoClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            SchematicBuilder.tick(client);
             while (openMenu.consumeClick()) {
                 if (client.gui.screen() == null) {
                     client.gui.setScreen(new MarcoScreen());
