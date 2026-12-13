@@ -42,6 +42,7 @@ public final class MarcoScreen extends Screen {
         }, MarcoState.clientEnabled);
         addToggle(col2, top + 51, Component.literal("AUTO UPDATE   " + (MarcoState.autoUpdateEnabled ? "ON" : "OFF")), () -> {
             MarcoState.autoUpdateEnabled = !MarcoState.autoUpdateEnabled;
+            if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
             MarcoConfig.save();
         }, MarcoState.autoUpdateEnabled);
 
