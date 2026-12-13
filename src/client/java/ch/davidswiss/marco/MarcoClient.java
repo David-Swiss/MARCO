@@ -16,6 +16,7 @@ public final class MarcoClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MarcoConfig.load();
+        if (MarcoState.autoUpdateEnabled) MarcoUpdater.checkForUpdates();
         MarcoUpdater.checkForUpdates();
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath("marco", "main")
