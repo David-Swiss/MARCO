@@ -62,7 +62,7 @@ public final class MarcoUpdater {
 
             HttpRequest request = HttpRequest.newBuilder(URI.create(MODRINTH_VERSIONS_API))
                     .timeout(Duration.ofSeconds(20))
-                    .header("User-Agent", "David-Swiss/BagelClient/1.4")
+                    .header("User-Agent", "David-Swiss/BagelClient/1.4.1")
                     .header("Accept", "application/json")
                     .GET().build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
@@ -120,7 +120,7 @@ public final class MarcoUpdater {
             status = "BagelClient " + latestVersion + " found on Modrinth. Downloading...";
             HttpRequest download = HttpRequest.newBuilder(assetUri)
                     .timeout(Duration.ofMinutes(3))
-                    .header("User-Agent", "David-Swiss/BagelClient/1.2")
+                    .header("User-Agent", "David-Swiss/BagelClient/1.4.1")
                     .GET().build();
             HttpResponse<byte[]> file = http.send(download, HttpResponse.BodyHandlers.ofByteArray());
             if (file.statusCode() != 200) {
