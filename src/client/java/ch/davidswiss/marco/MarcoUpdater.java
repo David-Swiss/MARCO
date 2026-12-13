@@ -149,13 +149,7 @@ public final class MarcoUpdater {
                     .start();
 
             status = "MARCO " + latestVersion + " downloaded. It will install after Minecraft closes.";
-            Minecraft.getInstance().execute(() -> {
-                if (Minecraft.getInstance().player != null) {
-                    Minecraft.getInstance().player.displayClientMessage(
-                            Component.literal("[MARCO] Update " + latestVersion + " downloaded. Close Minecraft to install it."),
-                            false);
-                }
-            });
+
         } catch (Exception error) {
             status = "Update check failed: " + error.getMessage();
         }
